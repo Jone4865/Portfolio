@@ -1,5 +1,4 @@
 import { useLocation, Route, Routes } from 'react-router-dom';
-import { Analytics } from '@vercel/analytics/react';
 
 import SkipLink from 'component/ui/skipLink';
 import Sider from 'component/sider/sider';
@@ -23,7 +22,6 @@ export default function AppShell() {
         <Route path="/test" element={<PageCommonComponent />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-      <Analytics />
     </CustomThemeProvider>
   );
 }
