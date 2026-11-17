@@ -2,7 +2,7 @@
 
 프론트엔드 개발자 **채종원**의 포트폴리오 사이트입니다. 풀페이지 섹션 스크롤, 라이트/다크 테마, Three.js 배경, 프로젝트 카드로 경력과 스택을 소개합니다.
 
-**Live:** https://jone4865-portfolio.vercel.app/
+**Live:** https://jone4865-portfolio.pages.dev/
 
 ## 빠른 시작
 
@@ -110,7 +110,7 @@ Three.js + `@react-three/fiber` + `@react-three/drei`. 상수는 `constants/thre
 
 ## 스택
 
-React 18 · TypeScript 5.6 · styled-components · framer-motion · Three.js (`@react-three/fiber`, `@react-three/drei`) · react-router-dom 6 · anime.js · react-typical · Vercel Analytics
+React 18 · TypeScript 5.6 · styled-components · Motion 14 (`motion/react`) · GSAP 3.15 (ScrollTrigger, 늦게 받음) · Three.js · react-router-dom 6 · react-typical
 
 ## 폴더 구조
 
@@ -134,9 +134,20 @@ import는 `tsconfig.json` `baseUrl: "src"` 절대 경로를 사용합니다. 상
 - [아키텍처](docs/ARCHITECTURE.md) — 라우팅, 섹션 네비게이션, 3D·테마, 빌드
 - [CONVENTIONS.md](./CONVENTIONS.md) — 포맷, import, 파일 네이밍
 
+## 움직임
+
+섹션은 모두 `position: fixed` 로 겹쳐 있고 스크롤 높이만 깔려 있어, 예전엔 스크롤해도 화면이 그대로 있다가 한 화면을 다 내려야 툭 바뀌었습니다. 지금은 GSAP ScrollTrigger 가 섹션 사이를 스크롤에 묶어 잇습니다(`src/scroll/scrollStory.ts`). 카드는 제자리 앞 반 화면 동안 아래에서 올라오며 안쪽 덩어리가 위에서부터 차례로 짙어지고, 제자리 근처에선 머물고, 뒤 반 화면 동안 위로 물러납니다. 보이는 섹션은 제자리 사이 가운데에서 바뀝니다(`src/scroll/sectionPosition.ts`). 히어로가 물러나는 동안 3D 키보드는 카메라가 살짝 뒤로 · 위로 빠지고 흰 주광은 낮아지고 주황 역광은 올라갑니다. 키보드는 눌림 · 기울기 · 빛이 가라앉으면 그리지 않고 유령 타이핑 글자 때만 깨어나며, DPR 상한(1.75, 휴대폰 1.5)은 그대로입니다. 스크롤에 묶인 것은 GSAP, 누름 · 올림 반응(칩 · 링크 · 404 단추 · 아래 안내 단추)과 사이드바 펼침은 Motion(`motion/react`, `motion/mini`)이 맡고 한 요소를 둘이 같이 움직이지 않습니다. GSAP 조각(약 46KB)은 첫 화면 JS 에 넣지 않고 load 뒤 쉬는 틈에 받으며, 못 받으면 예전처럼 섹션이 바로 바뀌고 움직임 줄이기 설정이면 받지 않습니다. 맨 아래 진행 막대는 라이브러리 없이 스크롤 위치대로 늘어납니다.
+
 ## 배포
 
-Vercel에 연결되어 있습니다. `main` 브랜치 push 시 `yarn build`로 자동 배포됩니다. CRA 기본 SPA 라우팅이 적용되어 `/test` 등 클라이언트 경로가 그대로 동작합니다.
+Cloudflare Pages 프로젝트 `jone4865-portfolio` 에 올립니다(Vercel 에는 올리지 않습니다 — `vercel.json` 이 push 때 Vercel 자동 배포를 막습니다).
+
+```bash
+yarn build
+npx --yes wrangler@4 pages deploy build --project-name jone4865-portfolio --branch main --commit-hash $(git rev-parse HEAD)
+```
+
+Pages 는 없는 경로에 `index.html` 을 돌려주므로 `/test` 등 클라이언트 경로가 그대로 동작합니다.
 
 ## 3D 모델 attribution
 
