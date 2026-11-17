@@ -1,11 +1,7 @@
+import { SECTION_BASE } from 'constants/layout';
 import { useCardTilt } from 'hooks';
 import type { ProjectCardProps } from 'types/components/projectCard';
 
-import {
-  cardRevealVariants,
-  stackChipVariants,
-  stackParentVariants,
-} from '../animations/projectCardVariants';
 import {
   CardHeader,
   CardMeta,
@@ -41,7 +37,12 @@ export default function ProjectCard({
   const tilt = useCardTilt<HTMLDivElement>();
 
   return (
-    <SectionContainer $isActive={isActive} $isDesktop={isDesktop} $isTablet={isTablet}>
+    <SectionContainer
+      $isActive={isActive}
+      $isDesktop={isDesktop}
+      $isTablet={isTablet}
+      data-story-section={index + SECTION_BASE}
+    >
       <TiltShell
         ref={tilt.ref}
         id={`project-card-${index}`}
@@ -52,9 +53,7 @@ export default function ProjectCard({
           $isDesktop={isDesktop}
           $isTablet={isTablet}
           $isMobile={isMobile}
-          initial={false}
-          variants={cardRevealVariants}
-          animate={isActive ? 'on' : 'off'}
+          data-story="card"
         >
           <CardHeader>
             <HeaderTop>
@@ -85,17 +84,11 @@ export default function ProjectCard({
               ))}
             </ExperienceList>
           </MetaBlock>
-          <StackRow
-            aria-label="기술 스택"
-            initial={false}
-            variants={stackParentVariants}
-            animate={isActive ? 'on' : 'off'}
-          >
+          <StackRow aria-label="기술 스택">
             {project.stack.map((item) => (
               <StackChip
                 key={item.name}
                 data-stack-chip={isActive ? 'active' : undefined}
-                variants={stackChipVariants}
                 whileHover={{ y: -2 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 22 }}
               >

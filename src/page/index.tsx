@@ -1,6 +1,5 @@
 import { useCallback, useContext, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useScroll } from 'framer-motion';
 
 import CommandPalette, { MOD_KEY } from 'component/palette/CommandPalette';
 import type { PaletteItem } from 'component/palette/CommandPalette';
@@ -10,7 +9,13 @@ import { ThemeContext } from 'contexts';
 import { aiWorkflow } from 'data/aiWorkflow';
 import { profile } from 'data/profile';
 import { earlierProjects, projects } from 'data/projects';
-import { useResponsive, useSectionNavigation, useSidebarHeight } from 'hooks';
+import {
+  useResponsive,
+  useScrollProgress,
+  useScrollStory,
+  useSectionNavigation,
+  useSidebarHeight,
+} from 'hooks';
 
 import HomeHero from './hero/HomeHero';
 import GlobalScrollHint from './navigation/GlobalScrollHint';
@@ -45,7 +50,7 @@ async function copyText(text: string) {
 function PageIndex() {
   const { isDesktop, isTablet, isMobile } = useResponsive();
   const { isDarkMode, toggleTheme } = useContext(ThemeContext);
-  const { scrollYProgress } = useScroll();
+  const progressRef = useScrollProgress<HTMLDivElement>();
   const sidebarHeight = useSidebarHeight(isMobile);
   const totalSections = getTotalSections(projects.length);
   const earlierSection = SECTION_BASE + projects.length;
@@ -56,6 +61,7 @@ function PageIndex() {
     sidebarHeight,
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
+  useScrollStory({ isMobile, sidebarHeight, maxSection });
 
   const goToProject = useCallback(
     (idx: number) => {
@@ -157,7 +163,7 @@ function PageIndex() {
             : undefined
         }
       >
-        <PrograssStyle $isDesktop={isDesktop} style={{ scaleX: scrollYProgress }} />
+        <PrograssStyle ref={progressRef} $isDesktop={isDesktop} aria-hidden />
 
         {isDesktop && (
           <PageIndicator
@@ -174,6 +180,7 @@ function PageIndex() {
           $isDesktop={isDesktop}
           $isTablet={isTablet}
           $bleed
+          data-story-section={0}
         >
           <HomeHero
             active={activeSection === 0 && !paletteOpen}

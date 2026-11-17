@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { FaChevronDown } from 'react-icons/fa';
 
 import { scrollHintChevronTransition } from 'constants/animations';

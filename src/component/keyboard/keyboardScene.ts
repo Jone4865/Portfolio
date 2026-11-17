@@ -4,6 +4,9 @@
  * - 스튜디오 조명(PMREM 환경맵) + 오렌지 액센트 키캡
  * - 커서를 따라 살짝 기울고, 실제 키 입력(그리고 터치 탭)에 키캡이 스프링처럼 눌립니다.
  * - 히어로가 보이지 않거나 탭이 숨겨지면 렌더 루프를 멈춥니다.
+ * - 눌림 · 기울기 · 빛이 다 가라앉으면 그리지 않고 쉽니다(유령 타이핑은 다음 글자 때 깨워서 그림).
+ * - 스크롤 이야기가 넘기는 히어로 물러남(setScroll 0..1)에 맞춰 카메라가 살짝 뒤로 · 위로 빠지고,
+ *   흰 주광은 낮아지고 주황 역광은 올라갑니다.
  * - 휴대폰에서는 F열·그림자·베벨 분할을 줄이고 DPR을 1.5로 제한합니다.
  *
  * 이 모듈은 첫 페인트 이후 동적 import로만 불러옵니다(three 청크 분리).
@@ -53,6 +56,8 @@ export type KeyboardSceneOptions = {
 export type KeyboardSceneHandle = {
   setActive: (active: boolean) => void;
   setDark: (dark: boolean) => void;
+  /** 히어로가 스크롤로 물러난 정도 0..1 */
+  setScroll: (p: number) => void;
   dispose: () => void;
 };
 
@@ -294,7 +299,9 @@ export function createKeyboardScene(
     });
   }
 
-  const key = new DirectionalLight(0xffffff, 1.5);
+  const KEY_LIGHT = 1.5;
+  const RIM_LIGHT = 1.4;
+  const key = new DirectionalLight(0xffffff, KEY_LIGHT);
   key.position.set(-3, 9, 5);
   key.castShadow = !MOBILE;
   key.shadow.mapSize.set(1024, 1024);
@@ -303,7 +310,7 @@ export function createKeyboardScene(
   key.shadow.normalBias = 0.02;
   key.shadow.radius = 3;
   scene.add(key);
-  const rim = new DirectionalLight(0xff7a4a, 1.4);
+  const rim = new DirectionalLight(0xff7a4a, RIM_LIGHT);
   rim.position.set(6, 2.5, -6);
   scene.add(rim);
   scene.add(new HemisphereLight(0x9aa4c0, 0x120a08, 0.25));
@@ -579,6 +586,21 @@ export function createKeyboardScene(
    */
   const baseRot = new Euler(0, -0.32, 0);
   const BOARD_W = 7.4; // 회전 후 화면에 보이는 대략의 보드 너비(월드 단위)
+  /** layout()이 잰 기본 카메라 자리 — 스크롤 물러남은 여기에 살짝만 더합니다. */
+  const view = { W: 1, Hh: 1, cx: 0.5, cy: 0.5, dist: 9, el: 0 };
+  let scrollP = 0;
+  function placeCamera() {
+    const s = scrollP;
+    const el = view.el + MathUtils.degToRad(9) * s; // 위로 9°
+    const dist = view.dist * (1 + 0.14 * s); // 뒤로 14%
+    camera.position.set(0, Math.sin(el) * dist, Math.cos(el) * dist);
+    camera.lookAt(0, 0, 0);
+    const { W, Hh, cx, cy } = view;
+    camera.setViewOffset(W, Hh, -(cx - 0.5) * W, -(cy - 0.5) * Hh, W, Hh);
+    camera.updateProjectionMatrix();
+    key.intensity = KEY_LIGHT * (1 - 0.35 * s);
+    rim.intensity = RIM_LIGHT * (1 + 0.5 * s);
+  }
   function layout() {
     const r = host.getBoundingClientRect();
     const W = Math.max(1, r.width);
@@ -588,16 +610,17 @@ export function createKeyboardScene(
     const side = W >= 900;
     const stacked = !side && Hh > W * 0.9;
     const share = side ? (W >= 1100 ? 0.5 : 0.52) : stacked ? 0.78 : 0.98;
-    const cx = side ? 0.66 : 0.5;
-    const cy = side ? 0.64 : stacked ? 0.65 : 0.52;
     const tanV = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    const dist = Math.max(9, BOARD_W / (2 * tanV * camera.aspect * share));
-    const el = MathUtils.degToRad(side ? 38 : 46);
-    camera.position.set(0, Math.sin(el) * dist, Math.cos(el) * dist);
-    camera.lookAt(0, 0, 0);
-    camera.setViewOffset(W, Hh, -(cx - 0.5) * W, -(cy - 0.5) * Hh, W, Hh);
+    Object.assign(view, {
+      W,
+      Hh,
+      cx: side ? 0.66 : 0.5,
+      cy: side ? 0.64 : stacked ? 0.65 : 0.52,
+      dist: Math.max(9, BOARD_W / (2 * tanV * camera.aspect * share)),
+      el: MathUtils.degToRad(side ? 38 : 46),
+    });
     board.position.set(0, 0, 0);
-    camera.updateProjectionMatrix();
+    placeCamera();
   }
   layout();
   const ro = new ResizeObserver(() => {
@@ -719,8 +742,9 @@ export function createKeyboardScene(
   cv.addEventListener('pointerleave', onUp);
   if (hoverable) cv.addEventListener('pointermove', onHover);
 
-  /* 쉬는 동안 살아 있는 느낌을 주는 유령 타이핑 */
-  let ghostT = 0;
+  /* 쉬는 동안 살아 있는 느낌을 주는 유령 타이핑 — 시각(ms)으로 재서 루프가 쉬어도 박자가 같습니다. */
+  const GHOST_IDLE = 6000;
+  let ghostAt = 0;
   let ghostQ: string[] = [];
   let wi = 0;
   const ghostTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -737,12 +761,13 @@ export function createKeyboardScene(
   let last = performance.now();
   let active = true;
   let inView = true;
-  let t = 0;
   let idleFrames = 0;
+  let wakeTimer: ReturnType<typeof setTimeout> | undefined;
   const glowScale = () => (dark ? 1 : 0.45);
+  board.position.y = 0;
+  shadowMat.opacity = 0.75;
 
-  function step(dt: number) {
-    t += dt;
+  function step(dt: number, now = performance.now()) {
     let busy = false;
     for (const o of keys) {
       const target = o.down ? PRESS_DEPTH : 0;
@@ -760,8 +785,8 @@ export function createKeyboardScene(
       }
     }
     glowBoost = Math.max(0, glowBoost - dt * 1.4);
-    glowMat.opacity =
-      (0.3 + (REDUCE ? 0 : 0.07 * Math.sin(t * 1.3)) + glowBoost * 0.45) * glowScale();
+    if (glowBoost > 0) busy = true;
+    glowMat.opacity = (0.3 + glowBoost * 0.45) * glowScale();
     led.material.color.setRGB(1, 0.35 + glowBoost * 0.5, 0.17 + glowBoost * 0.4);
     if (REDUCE) {
       board.rotation.copy(baseRot);
@@ -769,36 +794,51 @@ export function createKeyboardScene(
     }
     tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 4);
     tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 4);
+    if (Math.abs(tilt.tx - tilt.x) < 1e-3 && Math.abs(tilt.ty - tilt.y) < 1e-3) {
+      tilt.x = tilt.tx;
+      tilt.y = tilt.ty;
+    } else {
+      busy = true;
+    }
     board.rotation.set(
       baseRot.x + tilt.x * 0.22,
       baseRot.y + tilt.y * 0.38,
       baseRot.z + 0.02 - tilt.y * 0.05,
     );
-    board.position.y = Math.sin(t * 0.9) * 0.09;
-    shadowMat.opacity = 0.75 - Math.sin(t * 0.9) * 0.1;
-    if (performance.now() - lastUser > 6000) {
-      ghostT -= dt;
-      if (ghostT <= 0) {
-        if (!ghostQ.length) {
-          queueWord();
-          ghostT = 2.6;
-        } else {
-          const ch = ghostQ.shift()!;
-          const o = byCode[codeFor(ch)];
-          if (o) {
-            press(o, true);
-            const id = setTimeout(() => {
-              ghostTimers.delete(id);
-              press(o, false);
-            }, 95);
-            ghostTimers.add(id);
-            onType(ch);
-          }
-          ghostT = ch === '\n' ? 0.5 : 0.13 + Math.random() * 0.08;
+    if (now - lastUser > GHOST_IDLE && now >= ghostAt) {
+      if (!ghostQ.length) {
+        queueWord();
+        ghostAt = now + 2600;
+      } else {
+        const ch = ghostQ.shift()!;
+        const o = byCode[codeFor(ch)];
+        if (o) {
+          press(o, true);
+          const id = setTimeout(() => {
+            ghostTimers.delete(id);
+            press(o, false);
+          }, 95);
+          ghostTimers.add(id);
+          onType(ch);
+          busy = true;
         }
+        ghostAt = now + (ch === '\n' ? 500 : 130 + Math.random() * 80);
       }
     }
-    return true;
+    return busy;
+  }
+  /** 다 가라앉아 쉬는 동안, 다음 유령 글자 때 다시 깨웁니다. */
+  function scheduleWake(now: number) {
+    if (REDUCE) return;
+    if (wakeTimer !== undefined) clearTimeout(wakeTimer);
+    const at = Math.max(ghostAt, lastUser + GHOST_IDLE + 1);
+    wakeTimer = setTimeout(
+      () => {
+        wakeTimer = undefined;
+        play();
+      },
+      Math.max(16, at - now),
+    );
   }
   function renderOnce() {
     renderer.render(scene, camera);
@@ -806,12 +846,14 @@ export function createKeyboardScene(
   function frame(now: number) {
     const dt = Math.min(1 / 30, (now - last) / 1000);
     last = now;
-    const busy = step(dt);
+    const busy = step(dt, performance.now());
     renderOnce();
-    // 모션 감소 모드: 눌림이 끝나면 루프를 멈춥니다.
+    // 눌림 · 기울기 · 빛이 다 가라앉으면 루프를 멈춥니다(가만히 있을 땐 그리지 않기).
     idleFrames = busy ? 0 : idleFrames + 1;
-    if (REDUCE && idleFrames > 2) {
+    if (idleFrames > 2) {
       running = false;
+      idleFrames = 0;
+      scheduleWake(performance.now());
       return;
     }
     if (running) raf = requestAnimationFrame(frame);
@@ -826,6 +868,8 @@ export function createKeyboardScene(
   function pause() {
     running = false;
     cancelAnimationFrame(raf);
+    if (wakeTimer !== undefined) clearTimeout(wakeTimer);
+    wakeTimer = undefined;
   }
   function kick() {
     if (!running) play();
@@ -874,6 +918,14 @@ export function createKeyboardScene(
         step(0);
         renderOnce();
       }
+    },
+    setScroll(p: number) {
+      const next = Math.min(1, Math.max(0, p));
+      if (next === scrollP) return;
+      scrollP = next;
+      placeCamera();
+      // 루프가 쉬는 중이면 이 한 장만 그립니다(히어로가 숨겨져 있으면 그리지 않음).
+      if (!running && canRun()) renderOnce();
     },
     dispose() {
       pause();

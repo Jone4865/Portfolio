@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react';
 import { useLocation, Route, Routes } from 'react-router-dom';
 
 import SkipLink from 'component/ui/skipLink';
@@ -14,14 +15,17 @@ export default function AppShell() {
 
   return (
     <CustomThemeProvider>
-      <GlobalStyle />
-      <SkipLink />
-      {!is404Page && <Sider />}
-      <Routes>
-        <Route path="/" element={<PageIndex />} />
-        <Route path="/test" element={<PageCommonComponent />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      {/* 움직임 줄이기 설정이면 Motion 의 transform 움직임(누름 · 올림 반응)을 끕니다. */}
+      <MotionConfig reducedMotion="user">
+        <GlobalStyle />
+        <SkipLink />
+        {!is404Page && <Sider />}
+        <Routes>
+          <Route path="/" element={<PageIndex />} />
+          <Route path="/test" element={<PageCommonComponent />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </MotionConfig>
     </CustomThemeProvider>
   );
 }

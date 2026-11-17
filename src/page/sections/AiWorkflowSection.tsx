@@ -1,7 +1,7 @@
+import { AI_SECTION } from 'constants/layout';
 import { aiWorkflow } from 'data/aiWorkflow';
 import type { ResponsiveFlags, SectionLayoutProps } from 'types/section';
 
-import { cardRevealVariants } from '../animations/projectCardVariants';
 import { Closing, Lead, PrincipleList, UsageList } from '../styles/extraSections.styles';
 import {
   CardHeader,
@@ -27,16 +27,19 @@ export default function AiWorkflowSection({
   const { title, pill, lead, usage, productivity, principles, closing, link } = aiWorkflow;
 
   return (
-    <SectionContainer $isActive={isActive} $isDesktop={isDesktop} $isTablet={isTablet}>
+    <SectionContainer
+      $isActive={isActive}
+      $isDesktop={isDesktop}
+      $isTablet={isTablet}
+      data-story-section={AI_SECTION}
+    >
       <CardWrapper
         role="region"
         aria-labelledby="ai-workflow-title"
         $isDesktop={isDesktop}
         $isTablet={isTablet}
         $isMobile={isMobile}
-        initial={false}
-        variants={cardRevealVariants}
-        animate={isActive ? 'on' : 'off'}
+        data-story="card"
       >
         <CardHeader>
           <OrgPill>{pill}</OrgPill>

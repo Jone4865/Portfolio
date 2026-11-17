@@ -20,8 +20,8 @@
     "@types/react-typical": "^0.1.2",
     "@types/three": "^0.185.4",
     "@vercel/analytics": "^2.0.1",
-    "animejs": "^4.5.0",
-    "framer-motion": "^11.5.4",
+    "gsap": "3.15.1",
+    "motion": "14.14.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-icons": "^5.3.0",
@@ -50,7 +50,8 @@
   },
   "jest": {
     "moduleNameMapper": {
-      "^@vercel/analytics/react$": "<rootDir>/src/test/mocks/vercelAnalytics.tsx"
+      "^@vercel/analytics/react$": "<rootDir>/src/test/mocks/vercelAnalytics.tsx",
+      "^gsap/ScrollTrigger$": "<rootDir>/node_modules/gsap/dist/ScrollTrigger.js"
     }
   },
   "browserslist": {

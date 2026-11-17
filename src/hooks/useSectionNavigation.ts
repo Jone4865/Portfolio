@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getTotalSections } from 'constants/layout';
 import type { SectionNavigationOptions } from 'types/sectionNavigation';
 
+import { sectionAt, sectionRestTop } from '../scroll/sectionPosition';
+
 export function useSectionNavigation({
   isMobile,
   projectCount,
@@ -25,37 +27,21 @@ export function useSectionNavigation({
       return;
     }
 
-    const scrollY = window.scrollY;
-    const sectionHeight = window.innerHeight;
-    let newActiveSection = 0;
-
-    if (isMobile) {
-      const introThreshold = sidebarHeight + 100;
-      if (scrollY < introThreshold) {
-        newActiveSection = -1;
-      } else {
-        const adjustedScrollY = scrollY - introThreshold;
-        const currentSection = Math.floor(adjustedScrollY / sectionHeight);
-        newActiveSection = Math.min(Math.max(currentSection, 0), maxSection);
-      }
-    } else {
-      const currentSection = Math.floor(scrollY / sectionHeight);
-      newActiveSection = Math.min(currentSection, maxSection);
-    }
+    // 제자리와 제자리 사이 가운데에서 바뀝니다 — 스크롤 이야기의 물러나기 끝과 들어오기 처음이 맞닿게.
+    const newActiveSection = sectionAt(window.scrollY, {
+      isMobile,
+      sidebarHeight,
+      vh: window.innerHeight,
+      maxSection,
+    });
 
     setActiveSection((prev) => (newActiveSection !== prev ? newActiveSection : prev));
   }, [isMobile, sidebarHeight, maxSection]);
 
   const sectionScrollTop = useCallback(
-    (section: number) => {
-      const vh = window.innerHeight;
-      if (isMobile) {
-        if (section < 0) return 0;
-        return sidebarHeight + 100 + section * vh;
-      }
-      return section * vh;
-    },
-    [isMobile, sidebarHeight],
+    (section: number) =>
+      sectionRestTop(section, { isMobile, sidebarHeight, vh: window.innerHeight, maxSection }),
+    [isMobile, sidebarHeight, maxSection],
   );
 
   const goToSection = useCallback(

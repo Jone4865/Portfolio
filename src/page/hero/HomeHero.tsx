@@ -60,11 +60,11 @@ export default function HomeHero({ active, isMobile, onExplore, onOpenPalette }:
       <KeyboardStage active={active} mobile={isMobile} onType={onType} />
 
       <Copy>
-        <Eyebrow>
+        <Eyebrow data-story="line">
           <span className="dot" aria-hidden />
           {profile.role}
         </Eyebrow>
-        <Headline data-testid="hero-typing" aria-label={HERO_LINES.join(' ')}>
+        <Headline data-testid="hero-typing" data-story="line" aria-label={HERO_LINES.join(' ')}>
           <span className="l1" aria-hidden>
             {line1}
           </span>
@@ -72,7 +72,7 @@ export default function HomeHero({ active, isMobile, onExplore, onOpenPalette }:
             {renderLine2(line2, HERO_LINES[1] ?? '')}
           </span>
         </Headline>
-        <Cta>
+        <Cta data-story="line">
           <button type="button" className="primary" onClick={onExplore}>
             프로젝트 보기
             <svg
@@ -106,7 +106,7 @@ export default function HomeHero({ active, isMobile, onExplore, onOpenPalette }:
         </Cta>
       </Copy>
 
-      <Foot>
+      <Foot data-story="line">
         <Ticker aria-hidden>
           <span className="hint">
             {isMobile

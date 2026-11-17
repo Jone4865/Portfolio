@@ -5,8 +5,13 @@ import { Invitation, SecIdx, SectionContainer } from '../styles/pageLayout.style
 
 export default function IntroSection({ isActive, isDesktop, isTablet }: IntroSectionProps) {
   return (
-    <SectionContainer $isActive={isActive} $isDesktop={isDesktop} $isTablet={isTablet}>
-      <Invitation $isDesktop={isDesktop} $isTablet={isTablet}>
+    <SectionContainer
+      $isActive={isActive}
+      $isDesktop={isDesktop}
+      $isTablet={isTablet}
+      data-story-section={1}
+    >
+      <Invitation $isDesktop={isDesktop} $isTablet={isTablet} data-story="card">
         <SecIdx aria-hidden>Intro</SecIdx>
         <IntroContent />
       </Invitation>

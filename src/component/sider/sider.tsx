@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
-import { animate, stagger } from 'animejs';
+import { animate } from 'motion/mini';
+import { stagger, useReducedMotion } from 'motion/react';
 import { FaEnvelope, FaFeather, FaGraduationCap, FaHeartbeat, FaPhoneAlt } from 'react-icons/fa';
 import { MdOutlineLightMode, MdOutlineNightlightRound } from 'react-icons/md';
 
@@ -30,37 +31,41 @@ import {
   TopWrapper,
 } from './sider.styles';
 
+/** anime.js 의 outQuad 와 같은 곡선 */
+const OUT_QUAD = [0.5, 1, 0.89, 1] as const;
+
+function revealItems(kind: 'stack' | 'experience') {
+  const items = document.querySelectorAll<HTMLElement>(`[data-tech-item="${kind}"]`);
+  // WAAPI(Element.animate)가 없는 환경이면 움직임 없이 그대로 보여요.
+  if (!items.length || typeof items[0].animate !== 'function') return undefined;
+  // 브라우저 WAAPI 로 도는 가벼운 animate(motion/mini) — 큰 animate(시퀀스 · JS 엔진)를 첫 화면에 더 싣지 않습니다.
+  const controls = animate(
+    items,
+    { opacity: [0, 1], transform: ['translateX(-8px)', 'translateX(0px)'] },
+    { delay: stagger(0.028), duration: 0.38, ease: [...OUT_QUAD] },
+  );
+  // 도중에 멈춰도 반투명으로 남지 않게 끝 모습으로 보냅니다.
+  return () => controls.complete();
+}
+
 const Sider = () => {
   const { isDesktop, isTablet } = useResponsive();
   const [stackVisible, setStackVisible] = useState(true);
   const [experienceVisible, setExperienceVisible] = useState(false);
   const { toggleTheme, isDarkMode } = useContext(ThemeContext);
 
+  const reduceMotion = useReducedMotion();
+
+  // 펼칠 때 항목이 왼쪽에서 차례로 들어옵니다(예전 anime.js 와 같은 곡선 · 간격). 움직임 줄이기면 바로 보입니다.
   useEffect(() => {
-    if (!stackVisible) return;
-    const items = document.querySelectorAll('[data-tech-item="stack"]');
-    if (!items.length) return;
-    animate(items, {
-      opacity: [0, 1],
-      translateX: [-8, 0],
-      delay: stagger(28),
-      duration: 380,
-      ease: 'outQuad',
-    });
-  }, [stackVisible]);
+    if (!stackVisible || reduceMotion) return;
+    return revealItems('stack');
+  }, [stackVisible, reduceMotion]);
 
   useEffect(() => {
-    if (!experienceVisible) return;
-    const items = document.querySelectorAll('[data-tech-item="experience"]');
-    if (!items.length) return;
-    animate(items, {
-      opacity: [0, 1],
-      translateX: [-8, 0],
-      delay: stagger(28),
-      duration: 380,
-      ease: 'outQuad',
-    });
-  }, [experienceVisible]);
+    if (!experienceVisible || reduceMotion) return;
+    return revealItems('experience');
+  }, [experienceVisible, reduceMotion]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(profile.email).then(() => {

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-import { earlierProjects } from 'data/projects';
+import { getTotalSections } from 'constants/layout';
+import { earlierProjects, projects } from 'data/projects';
 import type { ResponsiveFlags, SectionLayoutProps } from 'types/section';
 
-import { cardRevealVariants } from '../animations/projectCardVariants';
 import { MoreButton, Timeline } from '../styles/extraSections.styles';
 import {
   CardHeader,
@@ -30,16 +30,19 @@ export default function EarlierWorkSection({
   const hiddenCount = earlierProjects.length - EARLIER_VISIBLE_COUNT;
 
   return (
-    <SectionContainer $isActive={isActive} $isDesktop={isDesktop} $isTablet={isTablet}>
+    <SectionContainer
+      $isActive={isActive}
+      $isDesktop={isDesktop}
+      $isTablet={isTablet}
+      data-story-section={getTotalSections(projects.length) - 1}
+    >
       <CardWrapper
         role="region"
         aria-labelledby="earlier-work-title"
         $isDesktop={isDesktop}
         $isTablet={isTablet}
         $isMobile={isMobile}
-        initial={false}
-        variants={cardRevealVariants}
-        animate={isActive ? 'on' : 'off'}
+        data-story="card"
       >
         <CardHeader>
           <OrgPill>Earlier Work</OrgPill>

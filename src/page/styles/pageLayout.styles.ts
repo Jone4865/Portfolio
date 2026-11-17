@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import styled, { css, keyframes } from 'styled-components';
 import { SIDER_RAIL } from 'constants/layout';
 
@@ -101,7 +101,8 @@ export const Invitation = styled.div<{ $isDesktop: boolean; $isTablet: boolean }
   }
 `;
 
-export const PrograssStyle = styled(motion.div)<{ $isDesktop: boolean }>`
+/** 맨 아래 진행 막대 — scaleX 는 useScrollProgress 가 스크롤 위치대로 바꿉니다. */
+export const PrograssStyle = styled.div<{ $isDesktop: boolean }>`
   position: fixed;
   bottom: 0;
   left: 0;
@@ -109,6 +110,7 @@ export const PrograssStyle = styled(motion.div)<{ $isDesktop: boolean }>`
   height: 2px;
   background: ${({ theme }) => theme.progressGradient};
   transform-origin: 0%;
+  transform: scaleX(0);
   z-index: 3;
   margin-left: ${({ $isDesktop }) => ($isDesktop ? `${SIDER_RAIL}px` : '0')};
   box-shadow: 0 -4px 20px ${({ theme }) => theme.accentMuted};
@@ -122,7 +124,7 @@ const flash = keyframes`
 
 /**
  * 카드 기울기 + 스포트라이트 셸 — 마우스(정밀 포인터) 환경에서만 반응합니다.
- * transform은 framer-motion이 관리하는 카드 대신 이 셸에 걸어 충돌을 피합니다.
+ * 기울기 transform 은 이 셸(CSS)에, 스크롤 이야기의 위치 · 투명도는 안쪽 카드(GSAP)에 걸어 서로 겹치지 않게 합니다.
  */
 export const TiltShell = styled.div`
   --rx: 0deg;
@@ -176,7 +178,8 @@ export const TiltShell = styled.div`
   }
 `;
 
-export const CardWrapper = styled(motion.div)<{
+/** 카드 틀 — 스크롤 이야기(GSAP)가 위치 · 투명도를 맡으므로 Motion 컴포넌트가 아닙니다. */
+export const CardWrapper = styled.div<{
   $isDesktop: boolean;
   $isTablet: boolean;
   $isMobile: boolean;
@@ -333,7 +336,7 @@ export const ExperienceList = styled.ul`
   }
 `;
 
-export const StackRow = styled(motion.div)`
+export const StackRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

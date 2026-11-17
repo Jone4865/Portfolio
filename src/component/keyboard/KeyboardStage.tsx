@@ -1,8 +1,10 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'motion/react';
 
 import { ThemeContext } from 'contexts';
 import { useIdleReady } from 'hooks';
+
+import { getHeroScroll, onHeroScroll } from '../../scroll/heroScroll';
 
 import type { KeyboardSceneHandle } from './keyboardScene';
 import { FallbackBoard, Stage } from './keyboardStage.styles';
@@ -92,6 +94,7 @@ export default function KeyboardStage({ active, mobile, onType }: KeyboardStageP
           return;
         }
         handle.setActive(activeRef.current);
+        handle.setScroll(getHeroScroll());
         sceneRef.current = handle;
       } catch (err) {
         if (!cancelled) {
@@ -118,6 +121,9 @@ export default function KeyboardStage({ active, mobile, onType }: KeyboardStageP
   useEffect(() => {
     sceneRef.current?.setDark(isDarkMode);
   }, [isDarkMode]);
+
+  // 스크롤 이야기(GSAP)가 넘겨 주는 히어로 물러남 정도 → 카메라 · 빛
+  useEffect(() => onHeroScroll((p) => sceneRef.current?.setScroll(p)), []);
 
   if (useFallback) {
     return (
