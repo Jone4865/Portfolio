@@ -105,6 +105,7 @@ export default function ProjectCard({
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`${project.title} ${item.name} (새 탭)`}
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.98 }}
                 >

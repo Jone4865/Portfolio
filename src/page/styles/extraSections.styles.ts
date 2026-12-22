@@ -119,6 +119,10 @@ export const Timeline = styled.ul`
     color: ${({ theme }) => theme.accent};
     text-decoration: none;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 4px;
   }
 
   .tl-links a:hover,
