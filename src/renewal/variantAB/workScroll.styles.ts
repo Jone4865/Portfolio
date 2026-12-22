@@ -60,7 +60,9 @@ export const ScrollWrap = styled.div`
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     grid-template-areas:
       'pic info'
+      'pic tech'
       'exp exp';
+    grid-template-rows: 1fr 1fr auto;
     align-items: center;
     gap: clamp(20px, 3vw, 32px) clamp(24px, 4vw, 64px);
     scroll-margin-top: 32px;
@@ -77,10 +79,19 @@ export const ScrollWrap = styled.div`
 
   .info {
     grid-area: info;
+    align-self: end;
+  }
+
+  .tech {
+    grid-area: tech;
+    align-self: start;
   }
 
   .exp {
     grid-area: exp;
+  }
+
+  .exp ul {
     display: block;
     columns: 2;
     column-gap: clamp(24px, 4vw, 64px);
@@ -121,7 +132,8 @@ export const ScrollWrap = styled.div`
   &[data-mode='pin'] .item {
     position: absolute;
     inset: 0;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+    row-gap: 20px;
     will-change: opacity;
   }
 
@@ -143,10 +155,11 @@ export const ScrollWrap = styled.div`
   @media (max-width: 899px) {
     .item {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'pic' 'info' 'exp';
+      grid-template-areas: 'pic' 'info' 'exp' 'tech';
+      grid-template-rows: none;
     }
 
-    .exp {
+    .exp ul {
       columns: 1;
     }
   }

@@ -155,6 +155,34 @@ export const HeroField = styled.section`
     text-decoration-color: var(--accent);
   }
 
+  .side .recent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 18px;
+    max-width: none;
+    font-size: 0.9375rem;
+  }
+
+  .recent span {
+    color: var(--fg-soft);
+  }
+
+  .recent a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .recent a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .panel {
       animation: ${rise} 0.9s var(--ease) 0.08s both;

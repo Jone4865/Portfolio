@@ -104,6 +104,12 @@ export const WorkGrid = styled.div`
     transform: scale(0.97);
   }
 
+  .note {
+    margin-top: 16px;
+    color: var(--fg-soft);
+    font-size: var(--fs-small);
+  }
+
   .view {
     display: grid;
     gap: clamp(64px, 8vw, 120px);

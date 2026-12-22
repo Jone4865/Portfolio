@@ -68,7 +68,7 @@ function pinScene(wrap: HTMLElement, o: WorkScrollOptions) {
   });
 
   items.forEach((item, i) => {
-    const text = item.querySelectorAll('.info, .exp');
+    const text = item.querySelectorAll('.info, .tech, .exp');
     const pic = item.querySelector('.pic');
     const screen = item.querySelector('[data-ui]');
     const parts = [pic, ...Array.from(text)];
@@ -110,7 +110,9 @@ function pinScene(wrap: HTMLElement, o: WorkScrollOptions) {
   return () => {
     tl.scrollTrigger?.kill();
     tl.kill();
-    gsap.set(wrap.querySelectorAll('.item, .pic, .info, .exp, [data-ui]'), { clearProps: 'all' });
+    gsap.set(wrap.querySelectorAll('.item, .pic, .info, .tech, .exp, [data-ui]'), {
+      clearProps: 'all',
+    });
     wrap.removeAttribute('data-mode');
     wrap.style.removeProperty('--n');
   };

@@ -14,7 +14,7 @@ type ProjectDetailProps = {
   hideTitle?: boolean;
 };
 
-/** 프로젝트 하나의 글 — 목적 · 인원 · 한 일 · 기술 · 링크. 세 판이 같이 씁니다. */
+/** 프로젝트 하나의 글 — 목적 · 팀 구성 → 한 일 → 기술 → 링크 순서. 세 판이 같이 씁니다. */
 export default function ProjectDetail({
   item,
   activeExp = null,
@@ -30,10 +30,32 @@ export default function ProjectDetail({
         <p className="meta">
           <span>{project.key}</span>
           <span>{project.date}</span>
-          <span>{project.people}</span>
+          <span>팀 구성: {project.people}</span>
         </p>
         <p className="purpose">{project.subTitle}</p>
+      </div>
 
+      <div className="exp">
+        <h4>한 일</h4>
+        <ul>
+          {project.experience.map((line, i) => {
+            const [what, so] = splitExperience(line);
+            return (
+              <li
+                key={line}
+                data-on={activeExp === i ? 'true' : undefined}
+                onPointerEnter={onPickExp ? () => onPickExp(i) : undefined}
+                onPointerLeave={onPickExp ? () => onPickExp(null) : undefined}
+              >
+                {what}
+                {so && <span className="so"> → {so}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="tech">
         <ul className="stack" aria-label="기술 스택">
           {project.stack.map((s) => (
             <li key={s.name}>
@@ -60,23 +82,6 @@ export default function ProjectDetail({
           </p>
         )}
       </div>
-
-      <ul className="exp" aria-label="한 일">
-        {project.experience.map((line, i) => {
-          const [what, so] = splitExperience(line);
-          return (
-            <li
-              key={line}
-              data-on={activeExp === i ? 'true' : undefined}
-              onPointerEnter={onPickExp ? () => onPickExp(i) : undefined}
-              onPointerLeave={onPickExp ? () => onPickExp(null) : undefined}
-            >
-              {what}
-              {so && <span className="so"> → {so}</span>}
-            </li>
-          );
-        })}
-      </ul>
     </Detail>
   );
 }

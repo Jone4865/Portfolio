@@ -32,6 +32,15 @@ export const hero = {
     '업무 흐름을 예시 데이터로 다시 구성한 화면입니다. 표와 단계는 직접 눌러 볼 수 있습니다.',
 };
 
+/** 첫 화면에서 바로 여는 최근 프로젝트 — 목록 앞의 셋 */
+export const RECENT_COUNT = 3;
+
+/** 맨 아래 줄에 적는 마지막 수정 날짜 — 내용을 고치면 같이 바꿉니다. */
+export const updatedAt = '2026.12.22';
+
+/** 프로젝트 화면 그림 옆에 적는 설명 */
+export const screenNote = '화면 그림은 예시 내용으로 다시 그렸습니다.';
+
 /** 예전 첫 화면의 인사말 — 소개 글의 첫 줄로 씁니다. */
 export const greeting = heroTypingSteps
   .filter((s): s is Extract<(typeof heroTypingSteps)[number], string> => typeof s === 'string')

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { SECTION, workItems } from '../content';
+import { screenNote, SECTION, workItems } from '../content';
 import type { WorkItem } from '../content';
 
 import { Field, Frame, Head, Lead } from './layout.styles';
@@ -32,7 +32,7 @@ export default function WorkList() {
           프로젝트
         </Head>
         <Lead data-reveal style={{ ...delay(1), marginTop: 24 }}>
-          실무에서 맡은 프로젝트 {workItems.length}건입니다.
+          실무에서 맡은 프로젝트 {workItems.length}건입니다. {screenNote}
         </Lead>
         <Rows>
           {workItems.map((w) => (

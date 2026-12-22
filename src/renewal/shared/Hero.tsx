@@ -1,6 +1,7 @@
 import { MOD_KEY } from 'component/palette/CommandPalette';
 
-import { coreStack, hero, navLinks, profile, SECTION, workItems } from '../content';
+import { coreStack, hero, navLinks, profile, RECENT_COUNT, SECTION, workItems } from '../content';
+import { goTo } from '../usePaletteItems';
 
 import Icon from './Icon';
 import { Button, Frame } from './layout.styles';
@@ -67,6 +68,21 @@ export default function Hero({ onOpenPalette }: TopBarProps) {
                 </a>
               </span>
             </div>
+            <p className="recent">
+              <span>최근 프로젝트</span>
+              {workItems.slice(0, RECENT_COUNT).map((w) => (
+                <a
+                  key={w.id}
+                  href={`#${w.anchor}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goTo(w.anchor);
+                  }}
+                >
+                  {w.project.title}
+                </a>
+              ))}
+            </p>
           </div>
         </div>
 

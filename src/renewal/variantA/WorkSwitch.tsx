@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 
-import { SECTION, workItems } from '../content';
+import { screenNote, SECTION, workItems } from '../content';
 import Icon from '../shared/Icon';
 import { Field, Frame, Head } from '../shared/layout.styles';
 import ProjectDetail from '../shared/ProjectDetail';
@@ -120,6 +120,7 @@ export default function WorkSwitch() {
             >
               {all ? '목록에서 골라 보기' : `${workItems.length}개 모두 펼치기`}
             </button>
+            <p className="note">{screenNote}</p>
           </div>
 
           {all ? (

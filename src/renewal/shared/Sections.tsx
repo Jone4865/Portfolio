@@ -13,6 +13,7 @@ import {
   profile,
   SECTION,
   techGroups,
+  updatedAt,
 } from '../content';
 
 import Icon from './Icon';
@@ -219,7 +220,7 @@ export function Contact() {
               Jone Lab
             </a>
           </nav>
-          <span className="year">2026</span>
+          <span className="year">{updatedAt} 수정</span>
         </FootLine>
       </Frame>
     </Field>

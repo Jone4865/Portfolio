@@ -39,9 +39,25 @@ export const Detail = styled.article`
     letter-spacing: -0.015em;
   }
 
-  .exp {
+  .tech {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  h4 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .exp ul {
     display: grid;
     gap: 8px;
+  }
+
+  .exp {
     font-size: 1rem;
     line-height: 1.5;
   }
