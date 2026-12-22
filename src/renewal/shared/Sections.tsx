@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import profileImage from 'assets/image/profile.png';
+import profileImage from 'assets/image/profile.webp';
 import IntroContent from 'data/introContent';
 
 import {

@@ -38,7 +38,6 @@ export const Button = styled.a`
   border: 0;
   border-radius: var(--radius);
   background: var(--accent);
-  color: var(--accent-ink);
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -48,6 +47,11 @@ export const Button = styled.a`
   transition:
     transform 0.18s var(--ease),
     background-color 0.18s ease;
+
+  /* 바깥의 a 글자색(inherit)보다 앞서도록 한 단계 높입니다. */
+  && {
+    color: var(--accent-ink);
+  }
 
   svg {
     width: 16px;
@@ -68,7 +72,7 @@ export const Button = styled.a`
     transform: scale(0.97);
   }
 
-  &[data-kind='quiet'] {
+  &&[data-kind='quiet'] {
     background: var(--bg-step);
     color: var(--fg);
   }

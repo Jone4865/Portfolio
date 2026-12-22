@@ -39,6 +39,12 @@ export const AiGrid = styled.div`
     min-width: 0;
   }
 
+  .wide .note {
+    padding-top: 16px;
+    color: var(--fg-soft);
+    font-size: var(--fs-small);
+  }
+
   .f1 {
     grid-area: f1;
   }

@@ -231,7 +231,7 @@ export default function WorkPanel() {
       <div className="wp-body">
         <section className="wp-screen" aria-label="정산 목록">
           <div className="wp-title">
-            <h3>정산 목록</h3>
+            <h2>정산 목록</h2>
             <span className="wp-count">{rows.length}건</span>
             <button type="button" className="wp-btn" onClick={() => downloadCsv(rows)}>
               <Icon name="download" size={14} />
@@ -319,7 +319,7 @@ export default function WorkPanel() {
         <section className="wp-ai" aria-label="AI 작업">
           <div className="wp-ai-in">
             <div className="wp-task">
-              <h3>{TASK.title}</h3>
+              <h2>{TASK.title}</h2>
               <p>
                 <code>{TASK.source}</code> · 화면은 그대로, 구조만
               </p>

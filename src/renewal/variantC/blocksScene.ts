@@ -68,6 +68,8 @@ type Block = {
   /** 예약된 튀어 오르기 */
   popAt: number;
   popV: number;
+  popX: number;
+  popZ: number;
 };
 
 const COLORS = { card: 0xf3f3f5, dark: 0x3a3a42, light: 0xc9c9d1, accent: 0xff5a2c };
@@ -162,7 +164,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       x.textBaseline = 'alphabetic';
       fit(s.label, 700, 0.42);
       x.fillText(s.label, pad, pad + 0.34 * px);
-      x.fillStyle = '#4c4f58';
+      x.fillStyle = '#33353c';
       fit(s.sub ?? '', 500, 0.25);
       x.fillText(s.sub ?? '', pad, c.height - pad);
     }
@@ -211,6 +213,8 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       holdUntil: t0 + 80 + i * 26,
       popAt: 0,
       popV: 0,
+      popX: 0,
+      popZ: 0,
     };
     body.userData.b = b;
     meshes.push(body);
@@ -330,6 +334,9 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       const d = Math.hypot(b.spec.x - at.x, b.spec.z - at.z);
       b.popAt = now + d * 42;
       b.popV = power * Math.max(0.35, 1 - d / 13);
+      // 누른 자리에서 바깥으로 흩어졌다가 제자리로 돌아옵니다.
+      b.popX = ((b.spec.x - at.x) / (d || 1)) * b.popV * 0.7;
+      b.popZ = ((b.spec.z - at.z) / (d || 1)) * b.popV * 0.7;
     });
     kick();
   }
@@ -375,7 +382,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     }
     if (!d || d.moved || !aim(e)) return;
     if (d.b?.spec.card !== undefined) o.onPick?.(d.b.spec.card);
-    else burst(d.b ? 5.5 : 8);
+    else burst(d.b ? 10 : 14);
   };
   const onLeave = () => {
     down = null;
@@ -406,6 +413,8 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
         if (now >= b.popAt) {
           b.popAt = 0;
           b.v.y += b.popV;
+          b.v.x += b.popX;
+          b.v.z += b.popZ;
           b.wx += (Math.random() - 0.5) * b.popV * 0.9;
           b.wz += (Math.random() - 0.5) * b.popV * 0.9;
         }
@@ -422,14 +431,14 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       b.v.x += (k * (tx - b.p.x) - c * b.v.x) * dt;
       b.v.z += (k * (tz - b.p.z) - c * b.v.z) * dt;
       if (up) b.v.y += (190 * ((grabbed ? 1.1 : LIFT) - b.p.y) - 21 * b.v.y) * dt;
-      else if (b.p.y > 0 || b.v.y > 0) b.v.y -= 30 * dt;
+      else if (b.p.y > 0 || b.v.y > 0) b.v.y -= 25 * dt;
       b.p.addScaledVector(b.v, dt);
       if (b.p.y < 0) {
         b.p.y = 0;
         b.v.y = b.v.y < -1.1 ? -b.v.y * 0.3 : 0;
       }
       // 바닥에 가까울수록 빨리 반듯해집니다.
-      const flat = b.p.y > 0.9 ? 0.25 : 1;
+      const flat = b.p.y > 0.3 ? 0.2 : 1;
       b.wx += (-150 * flat * b.rx - 12 * b.wx) * dt;
       b.wz += (-150 * flat * b.rz - 12 * b.wz) * dt;
       b.rx += b.wx * dt;

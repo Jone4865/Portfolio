@@ -61,6 +61,8 @@ type BlocksStageProps = {
   focus: number | null;
   onHover: (card: number | null) => void;
   onPick: (card: number) => void;
+  /** 3D 대신 정적 판을 보여 줄 때 알립니다(안내 문구를 바꾸려고). */
+  onStatic?: (isStatic: boolean) => void;
 };
 
 /**
@@ -71,9 +73,11 @@ export default function BlocksStage(props: BlocksStageProps) {
   const portrait = useMedia(PORTRAIT);
   const reduced = useMedia(REDUCED);
   const [failed, setFailed] = useState(false);
-  const { focus, onHover, onPick } = props;
+  const { focus, onHover, onPick, onStatic } = props;
+  const isStatic = reduced || failed;
+  useEffect(() => onStatic?.(isStatic), [isStatic, onStatic]);
 
-  if (reduced || failed) {
+  if (isStatic) {
     return <BlocksFallback portrait={portrait} focus={focus} onHover={onHover} onPick={onPick} />;
   }
   // 세로 · 가로 배치가 바뀌면 장면을 새로 만듭니다.

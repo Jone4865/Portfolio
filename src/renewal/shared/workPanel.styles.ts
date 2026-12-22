@@ -51,7 +51,7 @@ export const Panel = styled.div`
     background-color 0.2s ease,
     color 0.2s ease;
 
-  h3 {
+  h2 {
     font-size: 15px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -155,7 +155,7 @@ export const Panel = styled.div`
     margin-bottom: 16px;
   }
 
-  .wp-title h3 {
+  .wp-title h2 {
     font-size: 18px;
   }
 

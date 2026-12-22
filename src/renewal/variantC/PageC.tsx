@@ -20,6 +20,7 @@ export default function PageC({ onOpenPalette }: PageProps) {
   /** 블록에 올린 것과 이름 줄에 올린 것 — 미리보기는 둘 다, 블록 띄우기는 이름 줄만 씁니다. */
   const [onBlock, setOnBlock] = useState<number | null>(null);
   const [onName, setOnName] = useState<number | null>(null);
+  const [flat, setFlat] = useState(false);
   const preview = onName ?? onBlock;
   const change = useCallback((i: number | null) => setPicked(i), []);
   const shownItem = preview === null ? null : workItems[preview].project;
@@ -67,6 +68,7 @@ export default function PageC({ onOpenPalette }: PageProps) {
           focus={onName}
           onHover={setOnBlock}
           onPick={setPicked}
+          onStatic={setFlat}
         />
         <Frame className="hud">
           <div className="intro">
@@ -93,6 +95,8 @@ export default function PageC({ onOpenPalette }: PageProps) {
                 <>
                   <b>{shownItem.title}</b> {shownItem.subTitle}
                 </>
+              ) : flat ? (
+                '이름이 적힌 칸을 누르면 프로젝트가 열립니다.'
               ) : (
                 '블록을 밀거나 빈 곳을 눌러 보십시오. 이름이 적힌 블록을 누르면 프로젝트가 열립니다.'
               )}

@@ -69,6 +69,11 @@ export const RenewalGlobal = createGlobalStyle`
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
+
+  /* 명령 팔레트의 입력 칸은 창 자체가 초점 표시라 테두리를 겹치지 않습니다. */
+  html:root [role='dialog'] input:focus-visible {
+    outline: none;
+  }
 `;
 
 export const Root = styled.div`

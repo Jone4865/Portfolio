@@ -32,7 +32,7 @@ export default function WorkList() {
           프로젝트
         </Head>
         <Lead data-reveal style={{ ...delay(1), marginTop: 24 }}>
-          실무에서 맡은 프로젝트 {workItems.length}건을 최근 순서로 적었습니다.
+          실무에서 맡은 프로젝트 {workItems.length}건입니다.
         </Lead>
         <Rows>
           {workItems.map((w) => (
