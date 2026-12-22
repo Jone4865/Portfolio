@@ -10,6 +10,8 @@ export type AiWorkflowContent = {
   usage: AiWorkflowUsage[];
   productivity: string[];
   principles: string[];
+  /** 첫 화면 소개 글의 둘째 문장 */
+  role: string;
   closing: string;
   link: { name: string; url: string };
 };
@@ -29,19 +31,16 @@ export const aiWorkflow: AiWorkflowContent = {
     },
     {
       label: '규칙을 먼저 정합니다',
-      text: '저장소에 AI 작업 규칙과 TDD·테스트 훅(테스트 먼저 작성, 기존 문구·스타일·동작 변경 금지, 빌드 통과 후 커밋)을 두어 어떤 AI가 작업해도 같은 기준을 지킵니다. AI가 고친 결과는 "왜 이렇게 고쳤는지"를 코드 근거로 설명하게 하고, 확인한 뒤 반영합니다.',
+      text: '저장소에 AI 작업 규칙과 TDD·테스트 훅을 두어 어떤 AI가 작업해도 같은 기준을 지킵니다. AI가 고친 결과는 "왜 이렇게 고쳤는지"를 코드 근거로 설명하게 하고, 확인한 뒤 반영합니다.',
     },
   ],
   productivity: [
-    '분석·구현·리뷰를 병렬로 진행해 대형 컴포넌트 분리를 빠르고 안전하게 끝냈습니다.',
+    '분석·구현·리뷰를 병렬로 진행해 대형 컴포넌트 분리를 끝냈습니다.',
     'AI 작업 기준을 저장소에 공유해 팀원 누가 AI를 써도 같은 품질 기준을 지킵니다.',
-    '프론트에서 원인이 보이지 않으면 API와 데이터까지 추적해 원인을 좁힌 뒤 백엔드에 전달합니다.',
+    '프론트엔드에서 원인이 보이지 않으면 API와 데이터까지 추적해 원인을 좁힌 뒤 백엔드에 전달합니다.',
   ],
-  principles: [
-    '설계와 판단은 제가, 반복 구현은 AI가 맡습니다.',
-    '테스트 없이 바꾸지 않습니다.',
-    'AI 결과는 근거까지 확인합니다.',
-  ],
+  principles: ['테스트 없이 바꾸지 않습니다.', 'AI 결과는 근거까지 확인합니다.'],
+  role: '설계와 판단은 제가, 반복 구현은 AI가 맡습니다.',
   closing: '회사 밖에서도 AI와 함께 필요한 서비스를 기획부터 배포까지 직접 만들고 있습니다.',
   link: { name: 'Jone Lab 보러 가기', url: 'https://jone-lab.pages.dev' },
 };

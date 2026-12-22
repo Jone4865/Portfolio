@@ -109,8 +109,8 @@ export default function HomeHero({ active, isMobile, onExplore, onOpenPalette }:
         <Ticker aria-hidden>
           <span className="hint">
             {isMobile
-              ? '키캡을 눌러 보세요. 3D 키보드가 같이 눌려요'
-              : '키보드를 눌러 보세요. 3D 키캡이 같이 눌려요'}
+              ? '키캡을 누르면 3D 키보드가 같이 눌립니다'
+              : '키보드를 누르면 3D 키캡이 같이 눌립니다'}
             {!isMobile && (
               <>
                 <kbd>A</kbd>

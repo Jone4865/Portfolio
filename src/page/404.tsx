@@ -19,6 +19,16 @@ import {
 const NotFoundPage = () => {
   const navigate = useNavigate();
   useEffect(loadLegacyFonts, []);
+  useEffect(() => {
+    const before = document.title;
+    document.title = '페이지를 찾을 수 없습니다 | 채종원 포트폴리오';
+    return () => {
+      // 404.html 로 바로 들어왔다면 되돌릴 첫 화면 제목이 없어 직접 적습니다.
+      document.title = before.startsWith('페이지를')
+        ? '프론트엔드 개발자 채종원 | 포트폴리오'
+        : before;
+    };
+  }, []);
 
   const handleGoHome = () => {
     navigate('/');

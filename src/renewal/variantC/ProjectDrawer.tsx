@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { workItems } from '../content';
+import { screenNote, workItems } from '../content';
 import Icon from '../shared/Icon';
 import ProjectDetail from '../shared/ProjectDetail';
 import ProjectScreen from '../shared/ProjectScreen';
@@ -152,6 +152,7 @@ export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
             data-dir={dir === 0 ? undefined : dir > 0 ? 'next' : 'prev'}
           >
             <ProjectScreen item={item} open={unfolded} activeExp={exp} onPickExp={setExp} />
+            <p className="note">{screenNote}</p>
             <ProjectDetail item={item} activeExp={exp} onPickExp={setExp} hideTitle />
           </div>
           <div className="step">

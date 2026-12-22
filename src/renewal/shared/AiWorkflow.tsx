@@ -13,7 +13,7 @@ import WorkPanel from './WorkPanel';
 const TRACE = [
   { kind: '컴포넌트', file: 'SettlementList.vue', pass: '화면에서 필터를 고릅니다.' },
   { kind: '컴포저블', file: 'useSettlementFilter.ts', pass: 'filter 값이 조회 조건으로 바뀝니다.' },
-  { kind: '스토어', file: 'settlement.store.ts', pass: '조건에 맞는 rows 를 담습니다.' },
+  { kind: '스토어', file: 'settlement.store.ts', pass: '조건에 맞는 rows를 담습니다.' },
   { kind: 'API', file: 'GET /settlements', pass: '서버에서 목록을 받아 옵니다.' },
 ];
 
@@ -31,7 +31,7 @@ const LANES = [
 
 const RULES = [
   '테스트를 먼저 작성한다',
-  '기존 문구 · 스타일 · 동작은 바꾸지 않는다',
+  '기존 문구·스타일·동작은 바꾸지 않는다',
   '빌드가 통과한 뒤에 커밋한다',
   '왜 이렇게 고쳤는지 코드 근거로 설명한다',
 ];

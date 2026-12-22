@@ -51,7 +51,7 @@ export const Panel = styled.div`
     background-color 0.2s ease,
     color 0.2s ease;
 
-  h2 {
+  .wp-h {
     font-size: 15px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -155,7 +155,7 @@ export const Panel = styled.div`
     margin-bottom: 16px;
   }
 
-  .wp-title h2 {
+  .wp-title .wp-h {
     font-size: 18px;
   }
 
@@ -417,7 +417,7 @@ export const Panel = styled.div`
     padding: 18px;
   }
 
-  .wp-task p {
+  .wp-task .wp-h + p {
     margin-top: 2px;
     color: var(--ui-soft);
     font-size: 12.5px;
@@ -693,7 +693,7 @@ export const Panel = styled.div`
   }
 
   @media (max-width: 559px) {
-    .wp-sample,
+    .wp-mark,
     .opt {
       display: none;
     }

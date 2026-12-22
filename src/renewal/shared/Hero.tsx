@@ -99,7 +99,7 @@ export default function Hero({ onOpenPalette }: TopBarProps) {
                 {t.name}
               </li>
             ))}
-            <li className="count">실무 프로젝트 {workItems.length}건</li>
+            <li className="count">주요 프로젝트 {workItems.length}건</li>
           </ul>
         </Strip>
       </Frame>

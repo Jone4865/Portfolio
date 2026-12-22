@@ -147,13 +147,13 @@ export function beatsFor(step: number, zones: ZoneId[]): Beat[] {
       {
         t: 'log',
         who: 'ai',
-        text: `${TASK.source} 에서 컴포넌트 · 스토어 · 컴포저블로 이어지는 데이터 흐름을 따라갑니다.`,
+        text: `${TASK.source}에서 컴포넌트·스토어·컴포저블로 이어지는 데이터 흐름을 따라갑니다.`,
       },
       { t: 'trace' },
       {
         t: 'log',
         who: 'ai',
-        text: '한 파일 안에 필터 · 표 · 합계가 같이 있습니다. 나눌 자리 세 곳을 화면에 표시했습니다.',
+        text: '한 파일 안에 필터·표·합계가 같이 있습니다. 나눌 자리 세 곳을 화면에 표시했습니다.',
       },
     ];
   }
@@ -170,7 +170,7 @@ export function beatsFor(step: number, zones: ZoneId[]): Beat[] {
       {
         t: 'log',
         who: 'ai',
-        text: '나누기 전 화면과 비교했습니다. 문구 · 스타일 · 동작은 그대로입니다.',
+        text: '나누기 전 화면과 비교했습니다. 문구·스타일·동작은 그대로입니다.',
       },
       { t: 'rule', index: 1 },
       { t: 'log', who: 'ai', text: '빌드가 통과했습니다. 커밋 전에 리뷰로 넘깁니다.' },
@@ -183,7 +183,7 @@ export function beatsFor(step: number, zones: ZoneId[]): Beat[] {
     {
       t: 'log',
       who: 'ai',
-      text: '필터 상태는 컴포저블로 옮겼고, 표와 합계는 같은 rows 를 받습니다. 화면에 보이는 값은 바뀌지 않습니다.',
+      text: '필터 상태는 컴포저블로 옮겼고, 표와 합계는 같은 rows를 받습니다. 화면에 보이는 값은 바뀌지 않습니다.',
     },
   ];
 }

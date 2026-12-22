@@ -231,11 +231,11 @@ export default function WorkPanel() {
       <div className="wp-body">
         <section className="wp-screen" aria-label="정산 목록">
           <div className="wp-title">
-            <h2>정산 목록</h2>
+            <p className="wp-h">정산 목록</p>
             <span className="wp-count">{rows.length}건</span>
             <button type="button" className="wp-btn" onClick={() => downloadCsv(rows)}>
               <Icon name="download" size={14} />
-              엑셀 다운로드
+              CSV 다운로드
             </button>
           </div>
 
@@ -319,7 +319,7 @@ export default function WorkPanel() {
         <section className="wp-ai" aria-label="AI 작업">
           <div className="wp-ai-in">
             <div className="wp-task">
-              <h2>{TASK.title}</h2>
+              <p className="wp-h">{TASK.title}</p>
               <p>
                 <code>{TASK.source}</code> · 화면은 그대로, 구조만
               </p>
@@ -363,7 +363,7 @@ export default function WorkPanel() {
                     <pre key={i} className="wp-diff">
                       <code>
                         <span className="del">
-                          - {`<!-- ${TASK.source}: 필터 · 표 · 합계가 한 파일 -->`}
+                          - {`<!-- ${TASK.source}: 필터·표·합계가 한 파일 -->`}
                         </span>
                         {zones.map((z) => (
                           <span key={z.id} className="add">
@@ -427,7 +427,7 @@ export default function WorkPanel() {
                 </>
               )}
               {!atGate && step < DONE && (
-                <p className="wp-wait">{started ? 'AI 가 진행하고 있습니다.' : '대기 중'}</p>
+                <p className="wp-wait">{started ? 'AI가 진행하고 있습니다.' : '대기 중'}</p>
               )}
             </div>
 

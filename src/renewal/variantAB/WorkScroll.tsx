@@ -115,8 +115,8 @@ export default function WorkScroll() {
           프로젝트
         </Head>
         <Lead data-reveal style={{ ...delay(1), marginTop: 24 }}>
-          실무에서 맡은 프로젝트 {workItems.length}건입니다. 화면 그림의 층 하나가 그 프로젝트에서
-          한 일 한 줄과 짝을 이룹니다. {screenNote}
+          주요 프로젝트 {workItems.length}건입니다. 화면 그림의 층 하나가 그 프로젝트에서 한 일 한
+          줄과 짝을 이룹니다. {screenNote}
         </Lead>
       </Frame>
 

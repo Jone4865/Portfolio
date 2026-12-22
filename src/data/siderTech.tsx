@@ -43,11 +43,11 @@ export type TechGroup = {
 
 export const techGroups: TechGroup[] = [
   {
-    label: 'Language',
+    label: '언어',
     items: [{ name: 'TypeScript', icon: <SiTypescript /> }],
   },
   {
-    label: 'Framework',
+    label: '프레임워크',
     items: [
       { name: 'React', icon: <FaReact /> },
       { name: 'Next.js', icon: <SiNextdotjs /> },
@@ -55,7 +55,7 @@ export const techGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'Data / State',
+    label: '데이터·상태 관리',
     items: [
       { name: 'React Query', icon: <SiReactquery /> },
       { name: 'Apollo GraphQL', icon: <SiApollographql /> },
@@ -65,14 +65,14 @@ export const techGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'Styling / UI',
+    label: '스타일·UI',
     items: [
       { name: 'styled-components', icon: <SiStyledcomponents /> },
-      { name: 'Sass / SCSS', icon: <SiSass /> },
+      { name: 'Sass(SCSS)', icon: <SiSass /> },
       { name: 'Tailwind CSS', icon: <SiTailwindcss /> },
       { name: 'Ant Design', icon: <SiAntdesign /> },
       { name: 'MUI', icon: <SiMui /> },
-      { name: 'Toast UI Editor', icon: <FaEdit /> },
+      { name: 'TOAST UI Editor', icon: <FaEdit /> },
     ],
   },
 ];
@@ -86,7 +86,7 @@ export const experienceGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'Realtime / Cloud',
+    label: '실시간·클라우드',
     items: [
       { name: 'Socket.IO', icon: <SiSocketdotio /> },
       { name: 'AWS', icon: <FaAws /> },
@@ -95,14 +95,14 @@ export const experienceGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'State / Docs',
+    label: '상태 관리·문서화',
     items: [
       { name: 'Redux Toolkit', icon: <TbBrandRedux /> },
       { name: 'Storybook', icon: <SiStorybook /> },
     ],
   },
   {
-    label: 'Tools',
+    label: '도구',
     items: [
       { name: 'Visual Studio', icon: <SiVisualstudio /> },
       { name: 'GitHub', icon: <FaGithub /> },
@@ -112,7 +112,7 @@ export const experienceGroups: TechGroup[] = [
     ],
   },
   {
-    label: '협업 · 사용 경험',
+    label: '협업·사용 경험',
     items: [
       { name: 'React Native', icon: <TbBrandReactNative /> },
       { name: 'Flutter', icon: <SiFlutter /> },

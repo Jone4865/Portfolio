@@ -27,7 +27,7 @@ export const navLinks = [
 
 export const hero = {
   titleLines: ['프론트엔드 개발자', `${profile.name}입니다`] as const,
-  lead: `인사·전자결재·정산 같은 B2B 업무 화면을 만듭니다. ${aiWorkflow.principles[0]}`,
+  lead: `인사·전자결재·정산 같은 B2B 업무 화면을 만듭니다. ${aiWorkflow.role}`,
   panelNote:
     '업무 흐름을 예시 데이터로 다시 구성한 화면입니다. 표와 단계는 직접 눌러 볼 수 있습니다.',
 };
@@ -36,17 +36,17 @@ export const hero = {
 export const RECENT_COUNT = 3;
 
 /** 맨 아래 줄에 적는 마지막 수정 날짜 — 내용을 고치면 같이 바꿉니다. */
-export const updatedAt = '2026.12.22';
+export const updatedAt = '2026.12.23';
 
 /** 프로젝트 화면 그림 옆에 적는 설명 */
-export const screenNote = '화면 그림은 예시 내용으로 다시 그렸습니다.';
+export const screenNote = '화면 그림은 설명을 위해 만든 예시이며 실제 화면과 다릅니다.';
 
 /** 예전 첫 화면의 인사말 — 소개 글의 첫 줄로 씁니다. */
 export const greeting = heroTypingSteps
   .filter((s): s is Extract<(typeof heroTypingSteps)[number], string> => typeof s === 'string')
   .join(' ');
 
-export const contactLine = '메일과 전화, 어느 쪽이든 편한 방법으로 연락 주십시오.';
+export const contactLine = '메일이나 전화로 연락 주십시오.';
 
 const PROJECT_IDS: Record<string, string> = {
   'HR System': 'hr-system',
@@ -76,7 +76,7 @@ export function splitExperience(line: string): [string, string | null] {
   return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
 }
 
-/** 첫 화면 아래 띠에 쓰는 주력 스택 — 사이드바 데이터의 Language · Framework 와 실무 Vue */
+/** 첫 화면 아래 띠에 쓰는 주력 스택 — 사이드바 데이터의 언어 · 프레임워크와 실무 Vue */
 export const coreStack: TechItem[] = [
   ...techGroups.slice(0, 2).reduce<TechItem[]>((acc, g) => acc.concat(g.items), []),
   ...(experienceGroups[0]?.items.slice(0, 1) ?? []),

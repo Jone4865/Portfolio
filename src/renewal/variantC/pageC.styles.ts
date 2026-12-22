@@ -519,6 +519,12 @@ export const Drawer = styled.dialog`
     min-width: 0;
   }
 
+  .page .note {
+    margin-top: -12px;
+    color: var(--fg-soft);
+    font-size: var(--fs-small);
+  }
+
   .step {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

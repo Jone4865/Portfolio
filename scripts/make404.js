@@ -8,4 +8,8 @@ if (from < 0 || to < from)
   throw new Error('build/index.html 에서 #first-paint 를 찾지 못했습니다.');
 
 const note = '<noscript><p style="color:#f4f4f5">페이지를 찾을 수 없습니다</p></noscript>';
-fs.writeFileSync('build/404.html', html.slice(0, from) + note + html.slice(to));
+const page = (html.slice(0, from) + note + html.slice(to)).replace(
+  /<title>[^<]*<\/title>/,
+  '<title>페이지를 찾을 수 없습니다 | 채종원 포트폴리오</title>',
+);
+fs.writeFileSync('build/404.html', page);
