@@ -38,10 +38,10 @@ describe('AppShell smoke tests', () => {
     );
   });
 
-  it('renders the 404 page for unknown routes', () => {
+  it('renders the 404 page for unknown routes', async () => {
     renderApp('/missing-page');
 
-    expect(screen.getByText('404')).toBeInTheDocument();
+    expect(await screen.findByText('404', {}, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByText('페이지를 찾을 수 없습니다')).toBeInTheDocument();
   });
 

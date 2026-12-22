@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import type { ComponentType } from 'react';
 import { ThemeProvider } from 'styled-components';
 
 import CommandPalette from 'component/palette/CommandPalette';
@@ -8,16 +9,19 @@ import { darkTheme } from 'data/themes';
 import HashLanding from './shared/HashLanding';
 import { useReveal } from './shared/useReveal';
 import { Loading, RenewalGlobal, Root } from './renewalRoot.styles';
+import type { PageProps } from './types';
 import { usePaletteItems } from './usePaletteItems';
 import { useVariant } from './variant';
 import type { VariantId } from './variant';
+import PageC from './variantC/PageC';
 import VariantSwitch from './VariantSwitch';
 
-// 판마다 따로 받습니다 — 3D(three)는 판 C, 스크롤 장면(GSAP)은 판 AB 에서만 내려받습니다.
-const PAGES: Record<VariantId, ReturnType<typeof lazy>> = {
+// 기본 판(C)은 한 번 더 받아 오느라 첫 화면이 늦지 않게 본 묶음에 넣고, 나머지 판은 고를 때 받습니다.
+// 3D(three)는 판 C 가 그려진 뒤, 스크롤 장면(GSAP)은 판 AB 에서만 내려받습니다.
+const PAGES: Record<VariantId, ComponentType<PageProps>> = {
   a: lazy(() => import('./variantA/PageA')),
   ab: lazy(() => import('./variantAB/PageAB')),
-  c: lazy(() => import('./variantC/PageC')),
+  c: PageC,
 };
 
 /** 리뉴얼 첫 페이지 — 고른 디자인 판을 그리고, 판과 상관없이 쓰는 명령 팔레트 · 판 단추를 둡니다. */

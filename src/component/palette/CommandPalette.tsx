@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { loadLegacyFonts } from 'styled/loadLegacyFonts';
+
 import { search } from './fuzzy';
 import {
   Backdrop,
@@ -68,6 +70,7 @@ export default function CommandPalette({ open, onOpenChange, items }: CommandPal
 
   useEffect(() => {
     if (open) {
+      loadLegacyFonts();
       lastFocus.current = document.activeElement as HTMLElement | null;
       setQuery('');
       setSel(0);

@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 
 import { MOD_KEY } from 'component/palette/CommandPalette';
 
 import { hero, navLinks, profile, SECTION, workItems } from '../content';
 import AiWorkflow from '../shared/AiWorkflow';
+import { removeFirstPaint } from '../shared/firstPaint';
 import Icon from '../shared/Icon';
 import { Button, Frame } from '../shared/layout.styles';
 import { About, Contact, Lists } from '../shared/Sections';
@@ -29,6 +30,8 @@ export default function PageC({ onOpenPalette }: PageProps) {
     () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches,
     [],
   );
+
+  useLayoutEffect(removeFirstPaint, []);
 
   return (
     <>
