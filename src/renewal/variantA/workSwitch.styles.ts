@@ -115,6 +115,7 @@ export const WorkGrid = styled.div`
     gap: clamp(64px, 8vw, 120px);
     min-width: 0;
     outline-offset: 12px;
+    scroll-margin-top: 24px;
   }
 
   .one {

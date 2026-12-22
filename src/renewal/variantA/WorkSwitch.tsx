@@ -42,7 +42,10 @@ export default function WorkSwitch() {
       if (i < 0) return;
       pick(i);
       if (!document.getElementById(workItems[i].anchor)) {
-        sectionRef.current?.scrollIntoView({ block: 'start' });
+        // 한 줄로 쌓이는 폭에서는 목록이 화면을 다 차지하므로 고른 프로젝트로 바로 내려갑니다.
+        const stacked = window.matchMedia('(max-width: 899px)').matches;
+        const target = stacked ? document.getElementById('work-panel') : sectionRef.current;
+        target?.scrollIntoView({ block: 'start' });
       }
     };
     window.addEventListener('hashchange', onHash);
@@ -52,8 +55,10 @@ export default function WorkSwitch() {
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   const onHover = (e: PointerEvent, i: number) => {
-    if (e.pointerType !== 'mouse') return;
+    // 스크롤로 목록이 마우스 밑에 들어온 것만으로는 바꾸지 않습니다 — 실제로 움직였을 때만.
+    if (e.pointerType !== 'mouse' || (e.movementX === 0 && e.movementY === 0)) return;
     clearTimeout(hoverTimer.current);
+    if (i === index) return;
     hoverTimer.current = setTimeout(() => pick(i), HOVER_WAIT);
   };
 
@@ -103,7 +108,7 @@ export default function WorkSwitch() {
                     aria-controls="work-panel"
                     tabIndex={i === index ? 0 : -1}
                     onClick={() => pick(i)}
-                    onPointerEnter={(e) => onHover(e, i)}
+                    onPointerMove={(e) => onHover(e, i)}
                   >
                     <span className="name">{w.project.title}</span>
                     <span className="when">{w.project.date}</span>
