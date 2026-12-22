@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { MOD_KEY } from 'component/palette/CommandPalette';
 
@@ -24,6 +24,11 @@ export default function PageC({ onOpenPalette }: PageProps) {
   const preview = onName ?? onBlock;
   const change = useCallback((i: number | null) => setPicked(i), []);
   const shownItem = preview === null ? null : workItems[preview].project;
+  /** 터치 화면에서는 끌면 페이지가 스크롤되므로 '밀기'를 안내하지 않습니다. */
+  const touch = useMemo(
+    () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches,
+    [],
+  );
 
   return (
     <>
@@ -65,7 +70,7 @@ export default function PageC({ onOpenPalette }: PageProps) {
       <Playground data-tone="stage" as="header">
         <BlocksStage
           active={picked === null}
-          focus={onName}
+          focus={onName ?? picked}
           onHover={setOnBlock}
           onPick={setPicked}
           onStatic={setFlat}
@@ -97,6 +102,8 @@ export default function PageC({ onOpenPalette }: PageProps) {
                 </>
               ) : flat ? (
                 '이름이 적힌 칸을 누르면 프로젝트가 열립니다.'
+              ) : touch ? (
+                '빈 곳을 누르면 블록이 튀어 오릅니다. 이름이 적힌 블록을 누르면 프로젝트가 열립니다.'
               ) : (
                 '블록을 밀거나 빈 곳을 눌러 보십시오. 이름이 적힌 블록을 누르면 프로젝트가 열립니다.'
               )}

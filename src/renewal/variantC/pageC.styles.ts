@@ -405,12 +405,32 @@ export const Fallback = styled.div`
 `;
 
 const slide = keyframes`
-  from { transform: translateX(48px); opacity: 0; }
+  from { transform: translateX(56px); opacity: 0; }
   to { transform: none; opacity: 1; }
+`;
+const slideOut = keyframes`
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(40px); opacity: 0; }
 `;
 const fade = keyframes`
   from { opacity: 0; }
   to { opacity: 1; }
+`;
+const fadeOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+const rise = keyframes`
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+`;
+const fromRight = keyframes`
+  from { transform: translateX(28px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+`;
+const fromLeft = keyframes`
+  from { transform: translateX(-28px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 `;
 
 export const Drawer = styled.dialog`
@@ -423,6 +443,7 @@ export const Drawer = styled.dialog`
   margin: 0;
   padding: 0;
   border: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 
@@ -433,21 +454,43 @@ export const Drawer = styled.dialog`
   .body {
     display: grid;
     gap: 24px;
-    padding: 20px clamp(16px, 4vw, 36px) 36px;
+    padding: 0 clamp(16px, 4vw, 36px) 36px;
   }
 
+  /* 길게 내려 읽어도 제목과 닫기 단추는 위에 남습니다. */
   .top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
+    margin-inline: calc(clamp(16px, 4vw, 36px) * -1);
+    padding: 14px clamp(16px, 4vw, 36px) 10px;
+    background: var(--bg);
   }
 
   h2 {
+    flex: 1;
+    min-width: 0;
     font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.035em;
+  }
+
+  /* 열릴 때 초점을 받는 자리 — 전역 초점 테두리보다 앞서야 해서 한 단계 높입니다. */
+  &&& h2:focus {
+    outline: none;
+  }
+
+  .count {
+    flex: none;
+    color: var(--fg-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   button {
@@ -470,25 +513,100 @@ export const Drawer = styled.dialog`
     height: 44px;
   }
 
+  .page {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+  }
+
   .step {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
 
   .step button {
-    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 64px;
+    padding: 10px 16px;
     font-size: 0.9375rem;
     font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .step button:last-child {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .step span {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .step small {
+    color: var(--fg-soft);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .step svg {
+    flex: none;
+    transition: transform 0.18s var(--ease);
+  }
+
+  .step button:first-child:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .step button:last-child:hover svg {
+    transform: translateX(3px);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
-      animation: ${slide} 0.35s var(--ease);
+      animation: ${slide} 0.42s var(--ease);
     }
 
     &[open]::backdrop {
       animation: ${fade} 0.25s ease;
+    }
+
+    &[data-closing] {
+      animation: ${slideOut} 0.2s ease-in forwards;
+    }
+
+    &[data-closing]::backdrop {
+      animation: ${fadeOut} 0.2s ease forwards;
+    }
+
+    /* 처음 열릴 때는 그림과 글이 차례로 올라오고, 넘길 때는 넘기는 쪽에서 들어옵니다. */
+    .page > * {
+      animation: ${rise} 0.5s var(--ease) both;
+      animation-delay: 0.1s;
+    }
+
+    .page > * + * {
+      animation-delay: 0.17s;
+    }
+
+    .page[data-dir='next'] > * {
+      animation: ${fromRight} 0.32s var(--ease) both;
+    }
+
+    .page[data-dir='prev'] > * {
+      animation: ${fromLeft} 0.32s var(--ease) both;
+    }
+
+    .page[data-dir] > * + * {
+      animation-delay: 0.05s;
     }
   }
 `;

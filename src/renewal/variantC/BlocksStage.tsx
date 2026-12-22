@@ -56,7 +56,7 @@ function waitForFonts(portrait: boolean) {
 }
 
 type BlocksStageProps = {
-  /** 서랍이 열려 있으면 false — 렌더를 멈춥니다. */
+  /** 서랍이 열려 있으면 false — 포인터를 받지 않습니다. */
   active: boolean;
   focus: number | null;
   onHover: (card: number | null) => void;

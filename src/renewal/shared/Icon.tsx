@@ -18,6 +18,8 @@ const PATHS = {
   sort: <path d="M5 3v10M2.5 10.5 5 13l2.5-2.5M11 13V3M8.5 5.5 11 3l2.5 2.5" />,
   download: <path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10" />,
   close: <path d="m4 4 8 8M12 4l-8 8" />,
+  prev: <path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" />,
+  next: <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />,
   layers: <path d="m8 2 6 3-6 3-6-3 6-3ZM2.5 8.5 8 11l5.5-2.5M2.5 11.5 8 14l5.5-2.5" />,
   mail: (
     <>

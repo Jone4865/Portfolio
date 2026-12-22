@@ -4,6 +4,7 @@
  * - 블록마다 제자리로 돌아가는 스프링이 있고, 위로 뜬 블록은 중력으로 떨어져 한두 번 튑니다.
  * - 포인터가 지나간 빠르기만큼 블록이 밀리고, 마우스로 집어 옮길 수 있고, 빈 곳을 누르면 물결처럼 튀어 오릅니다.
  * - 프로젝트 이름이 적힌 블록은 올리면 솟고(onHover) 누르면 열립니다(onPick).
+ * - 서랍이 열려 있는 동안 그 프로젝트의 블록은 뜬 채로 있고, 닫으면 내려앉으며 둘레가 들썩입니다.
  * - 다 가라앉거나, 화면 밖이거나, 탭이 숨으면 그리지 않습니다.
  *
  * 이 모듈은 첫 페인트 뒤 동적 import 로만 불러옵니다(three 청크 분리).
@@ -75,6 +76,8 @@ type Block = {
 const COLORS = { card: 0xf3f3f5, dark: 0x3a3a42, light: 0xc9c9d1, accent: 0xff5a2c };
 const ACCENT = new Color(COLORS.accent);
 const LIFT = 0.62;
+/** 이름 없는 블록에 올렸을 때 뜨는 높이 */
+const NUDGE = 0.14;
 const PUSH_RADIUS = 1.7;
 const TAP_SLOP = 8;
 
@@ -137,16 +140,51 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   board.add(plate);
 
   /* ── 블록 윗면의 글자 */
-  function labelMesh(s: BlockSpec) {
-    const px = mobile ? 130 : 200;
+  const px = mobile ? 130 : 200;
+  const family = '"Wanted Sans Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  const CARD_PAD = 0.24;
+  const TITLE_SIZE = 0.42;
+  const TITLE_MIN = 0.36;
+  const ruler = document.createElement('canvas').getContext('2d');
+
+  /** 제 크기로 한 줄에 안 들어가는 이름은 낱말 사이에서 두 줄로 나눕니다. */
+  function titleLines(text: string, room: number) {
+    if (!ruler) return { lines: [text], size: TITLE_SIZE };
+    const width = (t: string, size: number) => {
+      ruler.font = `700 ${size * px}px ${family}`;
+      return ruler.measureText(t).width;
+    };
+    const fitSize = (lines: string[], from: number) => {
+      const widest = (size: number) => Math.max(...lines.map((l) => width(l, size)));
+      let size = from;
+      while (size > 0.2 && widest(size) > room) size -= 0.01;
+      return size;
+    };
+    const one = fitSize([text], TITLE_SIZE);
+    const words = text.split(' ');
+    if (one >= TITLE_MIN || words.length < 2) return { lines: [text], size: one };
+    let best = { lines: [text], size: one };
+    for (let i = 1; i < words.length; i++) {
+      const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+      const size = fitSize(lines, TITLE_MIN);
+      if (size > best.size) best = { lines, size };
+    }
+    return best;
+  }
+  const titles = plan.blocks.map((b) =>
+    b.card === undefined || !b.label ? null : titleLines(b.label, (b.w - CARD_PAD * 2) * px),
+  );
+  /** 여섯 장의 제목 크기를 가장 작은 것에 맞춥니다. */
+  const titleSize = Math.min(TITLE_SIZE, ...titles.map((t) => t?.size ?? TITLE_SIZE));
+
+  function labelMesh(s: BlockSpec, index: number) {
     const c = document.createElement('canvas');
     c.width = Math.round(s.w * px);
     c.height = Math.round(s.d * px);
     const x = c.getContext('2d');
     if (!x || !s.label) return null;
     const dark = s.tone === 'dark';
-    const family = '"Wanted Sans Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    const pad = (s.card === undefined ? 0.2 : 0.24) * px;
+    const pad = (s.card === undefined ? 0.2 : CARD_PAD) * px;
     const fit = (text: string, weight: number, size: number) => {
       let fs = size * px;
       do {
@@ -162,8 +200,9 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       x.fillText(s.label, s.center ? c.width / 2 : pad, c.height / 2);
     } else {
       x.textBaseline = 'alphabetic';
-      fit(s.label, 700, 0.42);
-      x.fillText(s.label, pad, pad + 0.34 * px);
+      const lines = titles[index]?.lines ?? [s.label];
+      x.font = `700 ${titleSize * px}px ${family}`;
+      lines.forEach((line, n) => x.fillText(line, pad, pad + titleSize * px * (0.82 + n * 1.14)));
       x.fillStyle = '#33353c';
       fit(s.sub ?? '', 500, 0.25);
       x.fillText(s.sub ?? '', pad, c.height - pad);
@@ -195,7 +234,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     body.castShadow = !mobile;
     body.receiveShadow = !mobile;
     g.add(body);
-    const label = labelMesh(spec);
+    const label = labelMesh(spec, i);
     if (label) g.add(label);
     board.add(g);
     const b: Block = {
@@ -341,8 +380,43 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     kick();
   }
 
+  /** 서랍에서 돌아온 블록이 내려앉을 때 둘레 블록이 한 번 들썩입니다. */
+  function settle(card: number) {
+    const from = blocks.find((b) => b.spec.card === card);
+    if (!from) return;
+    const now = performance.now();
+    blocks.forEach((b) => {
+      if (b === from) return;
+      const dx = b.spec.x - from.spec.x;
+      const dz = b.spec.z - from.spec.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 4.6) return;
+      b.popAt = now + 200 + d * 45;
+      b.popV = 2.6 * (1 - d / 4.6);
+      b.popX = (dx / (d || 1)) * b.popV * 0.4;
+      b.popZ = (dz / (d || 1)) * b.popV * 0.4;
+    });
+    kick();
+  }
+
+  /** 아직 아무것도 건드리지 않았으면, 누를 수 있는 이름 블록이 차례로 한 번 들썩입니다. */
+  let touched = false;
+  const invite = window.setTimeout(() => {
+    if (touched || !active || !inView || focused !== null) return;
+    const now = performance.now();
+    blocks.forEach((b) => {
+      if (b.spec.card === undefined) return;
+      b.popAt = now + b.spec.card * 85;
+      b.popV = 4;
+      b.popX = 0;
+      b.popZ = 0;
+    });
+    kick();
+  }, 2800);
+
   const onMove = (e: PointerEvent) => {
-    if (!aim(e)) return;
+    if (!active || !aim(e)) return;
+    touched = true;
     const now = performance.now();
     if (e.pointerType === 'mouse') {
       const r = cv.getBoundingClientRect();
@@ -368,7 +442,8 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     kick();
   };
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || !aim(e)) return;
+    if (!active || e.button !== 0 || !aim(e)) return;
+    touched = true;
     down = { x: e.clientX, y: e.clientY, b: hit(), moved: false };
   };
   const onUp = (e: PointerEvent) => {
@@ -381,8 +456,12 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       return;
     }
     if (!d || d.moved || !aim(e)) return;
-    if (d.b?.spec.card !== undefined) o.onPick?.(d.b.spec.card);
-    else burst(d.b ? 10 : 14);
+    if (d.b?.spec.card !== undefined) {
+      // 눌린 블록이 먼저 튀어 오르고 서랍이 따라 나옵니다.
+      d.b.v.y += 4.5;
+      kick();
+      o.onPick?.(d.b.spec.card);
+    } else burst(d.b ? 10 : 14);
   };
   const onLeave = () => {
     down = null;
@@ -420,17 +499,16 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
         }
       }
       const grabbed = held?.b === b;
-      const up =
-        grabbed ||
-        (hovered === b && b.spec.card !== undefined) ||
-        (focused !== null && b.spec.card === focused);
+      const isCard = b.spec.card !== undefined;
+      const up = grabbed || hovered === b || (focused !== null && b.spec.card === focused);
+      const goalY = !up ? 0 : grabbed ? 1.1 : isCard ? LIFT : NUDGE;
       const tx = grabbed && held ? MathUtils.clamp(at.x + held.dx, -9, 9) : 0;
       const tz = grabbed && held ? MathUtils.clamp(at.z + held.dz, -7, 7) : 0;
       const k = grabbed ? 260 : 88;
       const c = grabbed ? 26 : 11;
       b.v.x += (k * (tx - b.p.x) - c * b.v.x) * dt;
       b.v.z += (k * (tz - b.p.z) - c * b.v.z) * dt;
-      if (up) b.v.y += (190 * ((grabbed ? 1.1 : LIFT) - b.p.y) - 21 * b.v.y) * dt;
+      if (up) b.v.y += (190 * (goalY - b.p.y) - 21 * b.v.y) * dt;
       else if (b.p.y > 0 || b.v.y > 0) b.v.y -= 25 * dt;
       b.p.addScaledVector(b.v, dt);
       if (b.p.y < 0) {
@@ -444,12 +522,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       b.rx += b.wx * dt;
       b.rz += b.wz * dt;
 
-      const heat = up && b.spec.card !== undefined ? 1 : 0;
+      const heat = up && isCard ? 1 : 0;
       b.heat += (heat - b.heat) * Math.min(1, dt * 14);
       if (Math.abs(heat - b.heat) < 0.004) b.heat = heat;
       b.mat.color.copy(b.base).lerp(ACCENT, b.heat);
 
-      const goalY = up ? (grabbed ? 1.1 : LIFT) : 0;
       const still =
         b.v.lengthSq() < 4e-4 &&
         Math.abs(b.p.x - tx) + Math.abs(b.p.y - goalY) + Math.abs(b.p.z - tz) < 6e-3 &&
@@ -476,9 +553,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   let last = 0;
   let quiet = 0;
   let active = true;
+  /** 서랍이 막 닫혔는지 — 다음에 블록이 내려앉을 때 한 번 씁니다. */
+  let landing = false;
   let inView = true;
   const render = () => renderer.render(scene, camera);
-  const canRun = () => active && inView && !document.hidden;
+  const canRun = () => inView && !document.hidden;
   function frame(now: number) {
     const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
     last = now;
@@ -532,18 +611,27 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     setActive(next) {
       if (next === active) return;
       active = next;
-      if (next) kick();
+      // 서랍이 열려 있는 동안에는 포인터를 받지 않고, 열린 블록만 뜬 채로 가라앉으면 멈춥니다.
+      if (next) landing = true;
       else {
+        down = null;
+        held = null;
+        hasPrev = false;
+        tilt.tx = 0;
+        tilt.ty = 0;
         setHovered(null);
-        pause();
       }
+      kick();
     },
     setFocus(card) {
       if (card === focused) return;
+      if (card === null && landing && focused !== null) settle(focused);
+      landing = false;
       focused = card;
       kick();
     },
     dispose() {
+      window.clearTimeout(invite);
       pause();
       ro.disconnect();
       io.disconnect();
