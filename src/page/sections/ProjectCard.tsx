@@ -92,7 +92,7 @@ export default function ProjectCard({
                 whileHover={{ y: -2 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 22 }}
               >
-                <span className="ico">{item.icon}</span>
+                <span className="ico" aria-hidden="true">{item.icon}</span>
                 <span className="lbl">{item.name}</span>
               </StackChip>
             ))}
