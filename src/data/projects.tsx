@@ -154,12 +154,6 @@ export const projects: Project[] = [
     ],
     subTitle: '상품권 판매, IT 서비스 대행 사이트 구현',
     title: '방배사',
-    link: [
-      {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_bangbaesa',
-      },
-    ],
   },
   {
     key: 'Lawdians',
@@ -180,12 +174,6 @@ export const projects: Project[] = [
     ],
     subTitle: '방배사 프로젝트 관리자 홈페이지 구현',
     title: '방배사 CMS',
-    link: [
-      {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_cms_bangbaesa',
-      },
-    ],
   },
   /* 덜지니어스·20-Questions — 임시 숨김 (삭제하지 않음)
 {
@@ -274,12 +262,6 @@ export const earlierProjects: Project[] = [
     ],
     subTitle: '자사 쇼핑몰 CMS 개발 대비 템플릿 구현',
     title: '자사 쇼핑몰 CMS 템플릿',
-    link: [
-      {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_cms_shopSolution',
-      },
-    ],
   },
   {
     key: 'Lawdians',
@@ -300,12 +282,6 @@ export const earlierProjects: Project[] = [
     ],
     subTitle: '리얼파이 프로젝트 관리자 홈페이지 구현',
     title: '리얼파이 CMS',
-    link: [
-      {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_cms_realfi',
-      },
-    ],
   },
   {
     key: 'Lawdians',
@@ -326,10 +302,6 @@ export const earlierProjects: Project[] = [
     subTitle: '기업 홈페이지 구현',
     title: '로디언즈 홀딩스',
     link: [
-      {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_lawdiansHoldings',
-      },
       {
         name: '관련영상 링크',
         url: 'https://drive.google.com/file/d/12jmJR7EIZw0DbMfhUEqaU9RaIU8XM2w0/view?usp=drive_link',
@@ -355,10 +327,6 @@ export const earlierProjects: Project[] = [
     subTitle: '조각거래 플랫폼 랜딩페이지 구현',
     title: '리얼파이 랜딩페이지',
     link: [
-      {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_landing_realfi',
-      },
       {
         name: '관련영상 링크',
         url: 'https://drive.google.com/file/d/1-C0ixxMNVXRO6CDO9l-dtJPNETvxTWqG/view?usp=drive_link',
@@ -386,10 +354,6 @@ export const earlierProjects: Project[] = [
     title: '감동기획 랜딩페이지',
     link: [
       {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_landing_gamdongplan',
-      },
-      {
         name: '관련영상 링크',
         url: 'https://drive.google.com/file/d/1PvmixTpkjmTdYCh2hcXi-TlG_pLokSN7/view?usp=drive_link',
       },
@@ -416,10 +380,6 @@ export const earlierProjects: Project[] = [
     subTitle: '상품권 판매, IT 서비스 대행 사이트 랜딩페이지',
     title: '방배사 랜딩페이지',
     link: [
-      {
-        name: '저장소 링크',
-        url: 'https://github.com/Jone4865/law_landing_bangbaesa',
-      },
       {
         name: '관련영상 링크',
         url: 'https://drive.google.com/file/d/1vhBm38_C92M3ov5CCcB_MgwmsGebARqp/view?usp=drive_link',
