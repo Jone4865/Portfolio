@@ -63,11 +63,11 @@ yarn format:check   # Prettier 검사만
 
 첫 페이지(`/`)는 같은 내용을 세 가지 구성으로 보여 줍니다. 왼쪽 아래 '디자인 판' 단추, 주소 `?v=`, 명령 팔레트(⌘K)로 바꾸고 마지막 선택을 `localStorage` 의 `portfolio-variant` 에 기억합니다.
 
-| `?v=`       | 판             | 구성                                                   |
-| ----------- | -------------- | ------------------------------------------------------ |
-| `ab`        | 기본           | 작업 패널 첫 화면 + 프로젝트 스크롤 장면(GSAP)         |
-| `a`         | 제품 화면      | 작업 패널 첫 화면 + 목록에서 골라 보는 프로젝트        |
-| `c` (기본)  | 플레이그라운드 | 3D 블록 첫 화면(three) + 따라오는 연락처 + 평범한 목록 |
+| `?v=`      | 판             | 구성                                                   |
+| ---------- | -------------- | ------------------------------------------------------ |
+| `ab`       | 스크롤 장면    | 작업 패널 첫 화면 + 프로젝트 스크롤 장면(GSAP)         |
+| `a`        | 제품 화면      | 작업 패널 첫 화면 + 목록에서 골라 보는 프로젝트        |
+| `c` (기본) | 플레이그라운드 | 3D 블록 첫 화면(three) + 따라오는 연락처 + 평범한 목록 |
 
 내용은 `src/data` 를 `src/renewal/content.tsx` 가 읽어 세 판에 똑같이 넘깁니다. 한 판으로 정하면 `RenewalRoot.tsx` 에서 그 판의 `Page` 만 남기고 `variant.ts` · `VariantSwitch.tsx` · 나머지 `variant*` 폴더를 지웁니다. 아래 섹션 구조와 테마 · 3D · 사이드바 설명은 리뉴얼 전 화면(`src/page/index.tsx`)의 것입니다.
 
@@ -159,7 +159,7 @@ yarn build
 npx --yes wrangler@4 pages deploy build --project-name jone4865-portfolio --branch main --commit-hash $(git rev-parse HEAD)
 ```
 
-Pages 는 없는 경로에 `index.html` 을 돌려주므로 `/test` 등 클라이언트 경로가 그대로 동작합니다.
+빌드 뒤 `postbuild` 가 `index.html` 을 `404.html` 로 복사합니다. 없는 주소는 상태 404 로 같은 앱의 404 화면을 보여 주고, `/test` 는 `public/_redirects` 로 살립니다. 클라이언트 경로를 더하면 `_redirects` 에도 적습니다. `react-scripts build` 를 직접 부르면 `postbuild` 가 돌지 않으니 `yarn build` 나 `npm run build` 를 씁니다.
 
 ## 3D 모델 attribution
 

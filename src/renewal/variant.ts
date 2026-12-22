@@ -8,7 +8,7 @@ import { useSearchParams } from 'react-router-dom';
 export type VariantId = 'a' | 'ab' | 'c';
 
 export const VARIANTS: { id: VariantId; name: string; note: string }[] = [
-  { id: 'ab', name: '기본', note: '업무 화면 + 프로젝트 스크롤 장면' },
+  { id: 'ab', name: '스크롤 장면', note: '업무 화면 + 스크롤로 넘기는 프로젝트' },
   { id: 'a', name: '제품 화면', note: '업무 화면 + 목록에서 골라 보기' },
   { id: 'c', name: '플레이그라운드', note: '3D 블록 장면 + 고정 정보' },
 ];

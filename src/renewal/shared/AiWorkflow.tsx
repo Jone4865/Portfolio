@@ -68,7 +68,9 @@ export default function AiWorkflow({ withPanel = false }: AiWorkflowProps) {
             )}
 
             <figure className="f1" data-ui data-reveal aria-label="데이터 흐름 추적 예시">
-              <figcaption>참조 추적</figcaption>
+              <figcaption>
+                참조 추적 <small>예시</small>
+              </figcaption>
               <ol>
                 {TRACE.map((n, i) => (
                   <li key={n.file} style={{ '--depth': i } as CSSProperties}>
@@ -95,6 +97,9 @@ export default function AiWorkflow({ withPanel = false }: AiWorkflowProps) {
             </p>
 
             <figure className="f2" data-ui data-reveal aria-label="나눠 맡긴 작업 예시">
+              <figcaption>
+                나눠 맡긴 작업 <small>예시</small>
+              </figcaption>
               {LANES.map((lane) => (
                 <div key={lane.name} className="lane">
                   <b>{lane.name}</b>
@@ -113,7 +118,7 @@ export default function AiWorkflow({ withPanel = false }: AiWorkflowProps) {
 
             <figure className="f3" data-ui data-reveal aria-label="저장소에 둔 AI 작업 규칙 예시">
               <figcaption>
-                <code>AI_RULES.md</code>
+                <code>AI_RULES.md</code> <small>예시</small>
               </figcaption>
               <ul className="rules">
                 {RULES.map((r) => (

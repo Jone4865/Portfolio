@@ -89,7 +89,7 @@ export const Switch = styled.div`
     background: #d0d1d8;
   }
 
-  .menu button[aria-checked='true']::before {
+  .menu button[aria-pressed='true']::before {
     background: var(--accent);
   }
 

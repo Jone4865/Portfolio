@@ -147,7 +147,7 @@ export default function CommandPalette({ open, onOpenChange, items }: CommandPal
                 ref={inputRef}
                 type="text"
                 value={query}
-                placeholder="프로젝트, 기술, 초성으로 찾아보세요 (예: ㅂㅂㅅ, vue)"
+                placeholder="프로젝트, 기술, 초성으로 찾기 (예: ㅂㅂㅅ, vue)"
                 autoComplete="off"
                 spellCheck={false}
                 role="combobox"
@@ -167,7 +167,7 @@ export default function CommandPalette({ open, onOpenChange, items }: CommandPal
             <List id="palette-list" role="listbox" ref={listRef}>
               {results.length === 0 && (
                 <Empty>
-                  “{query}”에 맞는 항목이 없어요. 초성(ㅂㅂㅅ)이나 기술명(vue)으로 찾아보세요.
+                  “{query}”에 맞는 항목이 없습니다. 초성(ㅂㅂㅅ)이나 기술명(vue)으로 찾아 보십시오.
                 </Empty>
               )}
               {results.map((r, i) => {
@@ -212,7 +212,7 @@ export default function CommandPalette({ open, onOpenChange, items }: CommandPal
               <span>
                 <kbd>esc</kbd> 닫기
               </span>
-              <span className="push">초성 검색도 돼요</span>
+              <span className="push">초성으로도 찾습니다</span>
             </Foot>
           </Dialog>
         </Backdrop>

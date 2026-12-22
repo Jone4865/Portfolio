@@ -5,6 +5,7 @@ import CommandPalette from 'component/palette/CommandPalette';
 import { MAIN_CONTENT_ID } from 'constants/layout';
 import { darkTheme } from 'data/themes';
 
+import HashLanding from './shared/HashLanding';
 import { useReveal } from './shared/useReveal';
 import { Loading, RenewalGlobal, Root } from './renewalRoot.styles';
 import { usePaletteItems } from './usePaletteItems';
@@ -36,6 +37,7 @@ export default function RenewalRoot() {
       <Root as="main" id={MAIN_CONTENT_ID} ref={rootRef} data-variant={variant}>
         <Suspense fallback={<Loading />}>
           <Page onOpenPalette={openPalette} />
+          <HashLanding />
         </Suspense>
       </Root>
       <VariantSwitch value={variant} onChange={setVariant} />

@@ -561,6 +561,35 @@ export const Screen = styled.figure`
     line-height: 1.55;
   }
 
+  /* 좁은 화면 — 글자는 9px 아래로 줄지 않으므로 그림을 조금 높이고 안쪽 여백을 줄여 잘리지 않게 합니다. */
+  @media (max-width: 479px) {
+    aspect-ratio: 16 / 13;
+
+    .ps-stack {
+      inset: 5% 3%;
+      line-height: 1.3;
+    }
+
+    .sh-side aside {
+      padding: 1.1em 0.5em;
+    }
+
+    .f-table {
+      padding: 0.4em 0.6em;
+    }
+
+    .tr {
+      gap: 0.35em;
+    }
+
+    .f-doc,
+    .f-rows,
+    .f-seg,
+    .f-form {
+      padding: 0.8em 0.7em;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ps-stack,
     .ps-layer,

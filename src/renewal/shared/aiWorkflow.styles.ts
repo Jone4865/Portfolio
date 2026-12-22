@@ -98,6 +98,13 @@ export const AiGrid = styled.div`
     font-weight: 600;
   }
 
+  figcaption small {
+    margin-left: 4px;
+    color: var(--ui-soft);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
   code {
     font-family: var(--mono);
     font-size: 12px;

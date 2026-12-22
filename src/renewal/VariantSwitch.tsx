@@ -16,6 +16,7 @@ type VariantSwitchProps = {
 export default function VariantSwitch({ value, onChange }: VariantSwitchProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const current = VARIANTS.find((v) => v.id === value) ?? VARIANTS[0];
 
   useEffect(() => {
@@ -24,7 +25,9 @@ export default function VariantSwitch({ value, onChange }: VariantSwitchProps) {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
     };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
@@ -37,15 +40,15 @@ export default function VariantSwitch({ value, onChange }: VariantSwitchProps) {
   return (
     <Switch ref={rootRef}>
       {open && (
-        <div className="menu" role="radiogroup" aria-label="디자인 판 고르기">
+        <div className="menu" role="group" aria-label="디자인 판 고르기">
           {VARIANTS.map((v) => (
             <button
               key={v.id}
               type="button"
-              role="radio"
-              aria-checked={v.id === value}
+              aria-pressed={v.id === value}
               onClick={() => {
                 setOpen(false);
+                triggerRef.current?.focus();
                 if (v.id !== value) onChange(v.id);
               }}
             >
@@ -56,9 +59,9 @@ export default function VariantSwitch({ value, onChange }: VariantSwitchProps) {
         </div>
       )}
       <button
+        ref={triggerRef}
         type="button"
         className="trigger"
-        aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >

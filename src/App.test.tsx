@@ -67,8 +67,8 @@ describe('AppShell smoke tests', () => {
     await findTitle();
 
     fireEvent.click(screen.getByRole('button', { name: /디자인 판/ }));
-    const menu = screen.getByRole('radiogroup', { name: '디자인 판 고르기' });
-    fireEvent.click(within(menu).getByRole('radio', { name: /제품 화면/ }));
+    const menu = screen.getByRole('group', { name: '디자인 판 고르기' });
+    fireEvent.click(within(menu).getByRole('button', { name: /제품 화면/ }));
 
     await waitFor(() => expect(window.localStorage.getItem(VARIANT_STORAGE_KEY)).toBe('a'));
     expect(document.querySelector('main')?.getAttribute('data-variant')).toBe('a');

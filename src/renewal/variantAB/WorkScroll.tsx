@@ -27,6 +27,8 @@ const indexFromHash = () => workItems.findIndex((w) => `#${w.anchor}` === window
 export default function WorkScroll() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<{ mode: WorkScrollMode; topOf: (i: number) => number } | null>(null);
+  /** 장면이 붙으면 페이지가 길어지므로 아래 섹션 자리표(#ai 등)는 그 뒤에 한 번 다시 맞춥니다. */
+  const landed = useRef(false);
   const [mode, setMode] = useState<WorkScrollMode | null>(null);
   const [live, setLive] = useState(false);
   const [at, setAt] = useState<{ index: number; exp: number | null }>({ index: 0, exp: null });
@@ -68,6 +70,13 @@ export default function WorkScroll() {
         // 주소에 프로젝트 자리표가 붙어 들어왔으면 그 프로젝트로 갑니다.
         const i = indexFromHash();
         if (i >= 0) requestAnimationFrame(() => jump(i));
+        else if (!landed.current && window.location.hash.length > 1) {
+          const id = window.location.hash.slice(1);
+          requestAnimationFrame(() =>
+            document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+          );
+        }
+        landed.current = true;
       })
       .catch(() => undefined);
 

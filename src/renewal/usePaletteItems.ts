@@ -31,7 +31,7 @@ export function goTo(anchor: string) {
 async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    return `복사했어요 · ${text}`;
+    return `복사했습니다 · ${text}`;
   } catch {
     return text;
   }
