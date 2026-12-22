@@ -13,7 +13,8 @@ export const VARIANTS: { id: VariantId; name: string; note: string }[] = [
   { id: 'c', name: '플레이그라운드', note: '3D 블록 장면 + 고정 정보' },
 ];
 
-export const DEFAULT_VARIANT: VariantId = 'ab';
+/** 처음 오는 방문자의 기본 판 (2026-12-22 확정: 플레이그라운드). 이미 고른 판은 그대로 둡니다. */
+export const DEFAULT_VARIANT: VariantId = 'c';
 export const VARIANT_PARAM = 'v';
 export const VARIANT_STORAGE_KEY = 'portfolio-variant';
 

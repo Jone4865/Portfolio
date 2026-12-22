@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import AppShell from 'app/AppShell';
@@ -55,15 +55,22 @@ describe('AppShell smoke tests', () => {
     expect(window.localStorage.getItem(VARIANT_STORAGE_KEY)).toBe(v);
   });
 
+  it('opens the playground by default for new visitors', async () => {
+    renderApp('/');
+    await findTitle();
+    expect(await screen.findByRole('list', { name: '프로젝트 열기' })).toBeInTheDocument();
+    expect(document.querySelector('main')?.getAttribute('data-variant')).toBe('c');
+  });
+
   it('switches the design variant and remembers it', async () => {
     renderApp('/');
     await findTitle();
 
     fireEvent.click(screen.getByRole('button', { name: /디자인 판/ }));
     const menu = screen.getByRole('radiogroup', { name: '디자인 판 고르기' });
-    fireEvent.click(within(menu).getByRole('radio', { name: /플레이그라운드/ }));
+    fireEvent.click(within(menu).getByRole('radio', { name: /제품 화면/ }));
 
-    expect(await screen.findByRole('list', { name: '프로젝트 열기' })).toBeInTheDocument();
-    expect(window.localStorage.getItem(VARIANT_STORAGE_KEY)).toBe('c');
+    await waitFor(() => expect(window.localStorage.getItem(VARIANT_STORAGE_KEY)).toBe('a'));
+    expect(document.querySelector('main')?.getAttribute('data-variant')).toBe('a');
   });
 });
