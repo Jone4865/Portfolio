@@ -5,13 +5,14 @@ import SkipLink from 'component/ui/skipLink';
 import Sider from 'component/sider/sider';
 import { CustomThemeProvider } from 'contexts';
 import NotFoundPage from 'page/404';
-import PageIndex from 'page';
 import PageCommonComponent from 'page/pageCommonComponent';
+import RenewalRoot from 'renewal/RenewalRoot';
 import { GlobalStyle } from 'styled/globalStyles';
 
 export default function AppShell() {
   const location = useLocation();
-  const is404Page = location.pathname !== '/' && location.pathname !== '/test';
+  // 사이드바는 예전 구성 요소 시험 페이지(/test)에만 남깁니다. 첫 페이지는 리뉴얼 판이 화면 전체를 씁니다.
+  const hasSider = location.pathname === '/test';
 
   return (
     <CustomThemeProvider>
@@ -19,9 +20,9 @@ export default function AppShell() {
       <MotionConfig reducedMotion="user">
         <GlobalStyle />
         <SkipLink />
-        {!is404Page && <Sider />}
+        {hasSider && <Sider />}
         <Routes>
-          <Route path="/" element={<PageIndex />} />
+          <Route path="/" element={<RenewalRoot />} />
           <Route path="/test" element={<PageCommonComponent />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

@@ -85,17 +85,27 @@ describe('첫 화면 JS 에 GSAP 가 섞이지 않아요', () => {
   };
   walk(SRC);
 
-  it('gsap 은 scroll/scrollStory.ts 한 곳에서만 불러요', () => {
+  it('gsap 은 스크롤 장면 모듈 두 곳에서만 불러요', () => {
     const users = files.filter((f) => /from ['"]gsap/.test(readFileSync(f, 'utf8')));
-    expect(users.map((f) => f.slice(SRC.length + 1))).toEqual(['scroll/scrollStory.ts']);
+    expect(users.map((f) => f.slice(SRC.length + 1)).sort()).toEqual([
+      'renewal/variantAB/workScrollScene.ts',
+      'scroll/scrollStory.ts',
+    ]);
   });
 
-  it('scrollStory 는 동적 import 로만 들어와요', () => {
+  it('무거운 장면 모듈은 동적 import 로만 들어와요', () => {
     files.forEach((f) => {
       const src = readFileSync(f, 'utf8');
-      expect(src).not.toMatch(/from ['"][./a-zA-Z]*scroll\/scrollStory['"]/);
+      // 타입만 가져오는 import 는 번들에 남지 않습니다.
+      expect(src).not.toMatch(
+        /import (?!type)[^;]*from ['"][./a-zA-Z]*(scrollStory|workScrollScene|blocksScene)['"]/,
+      );
     });
-    const hook = readFileSync(join(SRC, 'hooks/useScrollStory.ts'), 'utf8');
-    expect(hook).toMatch(/import\(['"]\.\.\/scroll\/scrollStory['"]\)/);
+    const read = (p: string) => readFileSync(join(SRC, p), 'utf8');
+    expect(read('hooks/useScrollStory.ts')).toMatch(/import\(['"]\.\.\/scroll\/scrollStory['"]\)/);
+    expect(read('renewal/variantAB/WorkScroll.tsx')).toMatch(
+      /import\(['"]\.\/workScrollScene['"]\)/,
+    );
+    expect(read('renewal/variantC/BlocksStage.tsx')).toMatch(/import\(['"]\.\/blocksScene['"]\)/);
   });
 });

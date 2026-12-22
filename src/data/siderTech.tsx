@@ -51,7 +51,6 @@ export const techGroups: TechGroup[] = [
     items: [
       { name: 'React', icon: <FaReact /> },
       { name: 'Next.js', icon: <SiNextdotjs /> },
-      { name: 'Vue 3', icon: <SiVuedotjs /> },
       { name: 'Vite', icon: <SiVite /> },
     ],
   },
@@ -73,7 +72,6 @@ export const techGroups: TechGroup[] = [
       { name: 'Tailwind CSS', icon: <SiTailwindcss /> },
       { name: 'Ant Design', icon: <SiAntdesign /> },
       { name: 'MUI', icon: <SiMui /> },
-      { name: 'Naive UI', icon: <SiVuedotjs /> },
       { name: 'Toast UI Editor', icon: <FaEdit /> },
     ],
   },
@@ -81,21 +79,19 @@ export const techGroups: TechGroup[] = [
 
 export const experienceGroups: TechGroup[] = [
   {
+    label: 'Vue (실무)',
+    items: [
+      { name: 'Vue 3', icon: <SiVuedotjs /> },
+      { name: 'Naive UI', icon: <SiVuedotjs /> },
+    ],
+  },
+  {
     label: 'Realtime / Cloud',
     items: [
       { name: 'Socket.IO', icon: <SiSocketdotio /> },
       { name: 'AWS', icon: <FaAws /> },
       { name: 'Vercel', icon: <SiVercel /> },
       { name: 'Amazon S3', icon: <SiAmazons3 /> },
-    ],
-  },
-  {
-    label: 'Mobile',
-    items: [
-      { name: 'React Native', icon: <TbBrandReactNative /> },
-      { name: 'Flutter', icon: <SiFlutter /> },
-      { name: 'Xcode', icon: <SiXcode /> },
-      { name: 'Android Studio', icon: <SiAndroidstudio /> },
     ],
   },
   {
@@ -116,12 +112,16 @@ export const experienceGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'Backend',
+    label: '협업 · 사용 경험',
     items: [
+      { name: 'React Native', icon: <TbBrandReactNative /> },
+      { name: 'Flutter', icon: <SiFlutter /> },
       { name: 'NestJS', icon: <SiNestjs /> },
       { name: 'PostgreSQL', icon: <SiPostgresql /> },
       { name: 'MySQL', icon: <SiMysql /> },
       { name: 'Redis', icon: <SiRedis /> },
+      { name: 'Xcode', icon: <SiXcode /> },
+      { name: 'Android Studio', icon: <SiAndroidstudio /> },
     ],
   },
 ];

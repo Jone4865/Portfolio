@@ -4,7 +4,6 @@ import KeyboardStage from 'component/keyboard/KeyboardStage';
 import { MOD_KEY } from 'component/palette/CommandPalette';
 import { heroTypingSteps } from 'data/heroTyping';
 import { profile } from 'data/profile';
-import { useScramble } from 'hooks';
 
 import { Copy, Cta, Eyebrow, Foot, Headline, HeroRoot, Ticker } from './homeHero.styles';
 
@@ -21,7 +20,7 @@ type HomeHeroProps = {
   onOpenPalette: () => void;
 };
 
-/** 두 번째 줄의 이름(채종원)만 액센트 색 — 글자 단위 span이라 스크램블 중에도 자리가 고정됩니다. */
+/** 두 번째 줄의 이름(채종원)만 액센트 색 */
 function renderLine2(text: string, final: string) {
   const at = final.indexOf(profile.name);
   if (at < 0) return text;
@@ -43,7 +42,7 @@ function renderLine2(text: string, final: string) {
 }
 
 export default function HomeHero({ active, isMobile, onExplore, onOpenPalette }: HomeHeroProps) {
-  const [line1 = '', line2 = ''] = useScramble(HERO_LINES, active);
+  const [line1 = '', line2 = ''] = HERO_LINES;
   const typedRef = useRef<HTMLSpanElement>(null);
   const typed = useRef('surf');
 
@@ -69,7 +68,7 @@ export default function HomeHero({ active, isMobile, onExplore, onOpenPalette }:
             {line1}
           </span>
           <span className="l2" aria-hidden>
-            {renderLine2(line2, HERO_LINES[1] ?? '')}
+            {renderLine2(line2, line2)}
           </span>
         </Headline>
         <Cta data-story="line">

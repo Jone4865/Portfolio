@@ -59,6 +59,18 @@ yarn format:check   # Prettier 검사만
 
 라우팅은 `src/App.tsx` → `app/AppShell.tsx`의 `react-router-dom` Routes에서 처리합니다.
 
+### 디자인 판 세 가지 (`src/renewal`)
+
+첫 페이지(`/`)는 같은 내용을 세 가지 구성으로 보여 줍니다. 왼쪽 아래 '디자인 판' 단추, 주소 `?v=`, 명령 팔레트(⌘K)로 바꾸고 마지막 선택을 `localStorage` 의 `portfolio-variant` 에 기억합니다.
+
+| `?v=`       | 판             | 구성                                                   |
+| ----------- | -------------- | ------------------------------------------------------ |
+| `ab` (기본) | 기본           | 작업 패널 첫 화면 + 프로젝트 스크롤 장면(GSAP)         |
+| `a`         | 제품 화면      | 작업 패널 첫 화면 + 목록에서 골라 보는 프로젝트        |
+| `c`         | 플레이그라운드 | 3D 블록 첫 화면(three) + 따라오는 연락처 + 평범한 목록 |
+
+내용은 `src/data` 를 `src/renewal/content.tsx` 가 읽어 세 판에 똑같이 넘깁니다. 한 판으로 정하면 `RenewalRoot.tsx` 에서 그 판의 `Page` 만 남기고 `variant.ts` · `VariantSwitch.tsx` · 나머지 `variant*` 폴더를 지웁니다. 아래 섹션 구조와 테마 · 3D · 사이드바 설명은 리뉴얼 전 화면(`src/page/index.tsx`)의 것입니다.
+
 ### 메인(`/`) 섹션 구조
 
 `constants/layout.ts`의 `SECTION_BASE = 2`(히어로·소개) + `data/projects.tsx` 항목 수 + `TRAILING_SECTIONS = 2`(그 전의 작업·AI)만큼 풀페이지 섹션이 이어집니다.

@@ -2,21 +2,29 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <!-- IBM Plex Sans KR + JetBrains Mono: Google Fonts의 unicode-range 분할본 — 필요한 글자 조각만 받고 font-display: swap -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Wanted Sans(본문 · 제목 한 벌): unicode-range 로 쪼갠 가변 글꼴 — 필요한 글자 조각만 받고 font-display: swap -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <!-- 렌더링을 막지 않도록 print 미디어로 받은 뒤 적용합니다(첫 페인트는 시스템 폰트, 도착하면 swap). -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+      href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"
       media="print"
       onload="this.media='all'"
     />
     <noscript
       ><link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+        href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"
     /></noscript>
+    <!-- 예전 구성 요소 시험 페이지(/test)와 명령 팔레트가 쓰는 글꼴 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="32x32" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

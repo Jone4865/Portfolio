@@ -1,5 +1,9 @@
 # Portfolio 아키텍처
 
+## 리뉴얼 첫 페이지 (`src/renewal`)
+
+`/` 는 `RenewalRoot` 가 그립니다. `variant.ts` 가 주소(`?v=`) → 마지막 선택 → 기본(`ab`) 순서로 판을 정하고, 판마다 `lazy` 로 따로 받습니다. `shared/` 는 세 판이 같이 쓰는 섹션, `variantA` · `variantAB` · `variantC` 는 그 판에서만 쓰는 부분입니다. GSAP(`workScrollScene.ts`)과 three(`blocksScene.ts`)는 그 판을 열고 첫 화면이 그려진 뒤에 동적으로 받습니다. 움직임 줄이기 설정이나 WebGL 이 없는 환경에서는 판 AB 는 평범한 목록, 판 C 는 CSS 로 그린 정적 판이 나옵니다.
+
 ## 앱 셸
 
 ```
