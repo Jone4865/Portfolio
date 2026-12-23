@@ -882,7 +882,7 @@ export const Screen = styled.figure`
     }
 
     .f-chat {
-      height: 260px;
+      height: 212px;
     }
 
     .f-form .btn,

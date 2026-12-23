@@ -232,11 +232,11 @@ export const ListGrid = styled.div`
     background: var(--bg);
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0 18px;
     min-height: 44px;
     font-size: var(--fs-body);
-    line-height: 44px;
+    line-height: 1.5;
   }
 
   .used b {

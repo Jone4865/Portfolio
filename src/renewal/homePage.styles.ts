@@ -371,6 +371,11 @@ export const StageBox = styled.div`
     inset: auto;
     height: min(82vw, 640px);
 
+    /* 떨어지는 블록이 캔버스 위쪽 끝에서 반듯하게 잘려 보이지 않게 합니다. */
+    &:not([data-static]) {
+      mask-image: linear-gradient(to bottom, transparent, #000 40px);
+    }
+
     &[data-static] {
       justify-items: center;
       padding-block: 24px;

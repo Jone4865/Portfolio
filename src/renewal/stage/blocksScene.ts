@@ -124,6 +124,9 @@ const KEY_H = 0.4;
 const KEY_DOWN = -0.2;
 const FLY = 0.42;
 const DEMO_WORD = 'vue';
+/** 처음 그림자가 짙어지기 시작하는 때와 다 짙어지는 때(ms) */
+const SHADOW_FROM = 650;
+const SHADOW_FULL = 1350;
 const LETTER = /^Key[A-Z]$/;
 
 export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): BlocksSceneHandle {
@@ -159,6 +162,9 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   key.shadow.radius = mobile ? 3 : 5;
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
+  // 블록이 높은 데서 떨어지는 처음에는 판에 큰 그림자가 먼저 깔려서, 내려앉는 동안 서서히 짙어지게 합니다.
+  key.shadow.intensity = 0;
+  const born = performance.now();
   const reach = mobile ? 7 : 11;
   Object.assign(key.shadow.camera, {
     left: -reach,
@@ -282,8 +288,12 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     } else {
       x.textBaseline = 'alphabetic';
       const lines = titles[index]?.lines ?? [s.label];
-      x.font = `700 ${titleSize * px}px ${family}`;
-      lines.forEach((line, n) => x.fillText(line, pad, pad + titleSize * px * (0.82 + n * 1.14)));
+      // 두 줄 제목은 아래 날짜와 닿지 않게, 남는 높이에 맞춰 조금 줄입니다.
+      const step = 1.08;
+      const room = s.d - CARD_PAD * 2 - 0.25 - 0.16;
+      const size = Math.min(titleSize, room / (0.82 + step * (lines.length - 1)));
+      x.font = `700 ${size * px}px ${family}`;
+      lines.forEach((line, n) => x.fillText(line, pad, pad + size * px * (0.82 + n * step)));
       x.fillStyle = '#33353c';
       fit(s.sub ?? '', 500, 0.25);
       x.fillText(s.sub ?? '', pad, c.height - pad);
@@ -931,8 +941,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     const t = performance.now();
     step(dt / 2, t);
     const busy = step(dt / 2, t);
+    if (key.shadow.intensity < 1) {
+      key.shadow.intensity = MathUtils.smoothstep(t - born, SHADOW_FROM, SHADOW_FULL);
+    }
     render();
-    quiet = busy ? 0 : quiet + 1;
+    quiet = busy || key.shadow.intensity < 1 ? 0 : quiet + 1;
     if (quiet > 2) {
       running = false;
       return;

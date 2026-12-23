@@ -177,7 +177,14 @@ export function useKeySearch({ active, inputRef, stageRef, onOpen }: Options) {
 
   const onInputKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLInputElement>) => {
-      if (e.nativeEvent.isComposing) return;
+      // 한글을 조합하는 중의 Enter 는 글자를 확정하면서 바로 엽니다. 조합 중인 글자도 이미 칸에 들어 있습니다.
+      if (e.nativeEvent.isComposing) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          openFirst();
+        }
+        return;
+      }
       // 빈 칸에서는 스페이스 · 화살표가 평소처럼 페이지를 넘기게 초점을 내려놓습니다.
       if (!query && SCROLL_KEYS.includes(e.key)) {
         e.currentTarget.blur();
