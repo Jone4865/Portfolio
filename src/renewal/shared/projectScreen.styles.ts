@@ -254,12 +254,12 @@ export const Screen = styled.figure`
     cursor: pointer;
     transition:
       background-color 0.15s ease,
-      color 0.15s ease,
-      transform 0.12s ease;
+      color 0.15s ease;
   }
 
+  /* 눌림은 색으로만 — 원근이 남아 있을 때 단추를 움직이면 손을 뗀 자리가 단추 밖으로 판정됩니다. */
   button:active:not(:disabled) {
-    transform: translateY(1px) scale(0.97);
+    box-shadow: inset 0 0 0 99px rgba(15, 17, 21, 0.16);
   }
 
   button:focus-visible,
@@ -865,13 +865,13 @@ export const Screen = styled.figure`
       &[data-assemble] .ps-stack {
         animation: ${settle} linear both;
         animation-timeline: --screen;
-        animation-range: entry 20% cover 50%;
+        animation-range: entry 15% cover 40%;
       }
 
       &[data-assemble] .ps-layer {
         animation: ${gather} linear both;
         animation-timeline: --screen;
-        animation-range: entry 20% cover 50%;
+        animation-range: entry 15% cover 40%;
       }
     }
   }

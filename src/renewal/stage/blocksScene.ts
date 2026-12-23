@@ -466,7 +466,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     camera.aspect = W / H;
     const side = W >= 1000;
     const fitW = side ? 0.6 : mobile ? 0.98 : 0.94;
-    const fitH = side ? 0.78 : mobile ? 0.97 : 0.9;
+    const fitH = side ? 0.75 : mobile ? 0.97 : 0.9;
     const el = MathUtils.degToRad(mobile ? 58 : 50);
     board.rotation.set(0, BASE_Y, 0);
     board.updateMatrixWorld();
@@ -500,7 +500,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     measure(far);
     // 넓은 화면은 왼쪽 글을 비켜 오른쪽으로, 좁은 화면은 가운데로 옮깁니다.
     const cx = side ? 0.985 - fitW / 2 : 0.5;
-    const cy = side ? 0.47 : 0.5;
+    const cy = side ? 0.445 : 0.5;
     const midX = ((box.x0 + box.x1) / 2 + 1) / 2;
     const midY = (1 - (box.y0 + box.y1) / 2) / 2;
     camera.setViewOffset(W, H, (midX - cx) * W, (midY - cy) * H, W, H);
