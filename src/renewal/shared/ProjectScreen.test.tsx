@@ -48,7 +48,14 @@ describe('project screens', () => {
     act(() => {
       jest.advanceTimersByTime(1000);
     });
-    expect(screen.getByText('확인했습니다. 감사합니다.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('답장'), { target: { value: '한 장 더 보냅니다' } });
+    press('보내기');
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole('log')).toHaveTextContent(
+      /내일 보냅니다확인했습니다. 감사합니다.한 장 더 보냅니다확인했습니다. 감사합니다.$/,
+    );
     jest.useRealTimers();
   });
 

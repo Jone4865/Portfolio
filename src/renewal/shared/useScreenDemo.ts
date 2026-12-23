@@ -41,8 +41,7 @@ const START = {
   // 배너 · 페이지 · 채팅
   slide: 0,
   page: 0,
-  mine: [] as string[],
-  answered: false,
+  chat: [] as { mine: boolean; text: string }[],
   // 상품
   products: [
     { name: '상품권 1만 원', stock: 120 },

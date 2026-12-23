@@ -55,28 +55,32 @@ function Table({ cols, children }: { cols: ReactNode[]; children: ReactNode }) {
 function Chat({ first, answer, demo }: { first: string; answer: string; demo: Demo }) {
   const { d, set } = demo;
   const logRef = useRef<HTMLDivElement>(null);
-  const count = d.mine.length;
+  const count = d.chat.length;
+  /** 마지막 말이 내 것이면 답을 기다리는 중입니다. */
+  const waiting = count > 0 && d.chat[count - 1].mine;
   useEffect(() => {
-    if (!count || d.answered) return undefined;
-    const id = window.setTimeout(() => set({ answered: true }), 900);
+    if (!waiting) return undefined;
+    const id = window.setTimeout(
+      () => set((now) => ({ chat: [...now.chat, { mine: false, text: answer }] })),
+      900,
+    );
     return () => window.clearTimeout(id);
     // set 은 매번 새로 만들어지지만 하는 일은 같습니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count, d.answered]);
+  }, [count, waiting, answer]);
   useEffect(() => {
     const el = logRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [count, d.answered]);
+  }, [count]);
   return (
     <div className="f-chat">
       <div className="log" role="log" aria-label="채팅" ref={logRef}>
         <p>{first}</p>
-        {d.mine.map((m, i) => (
-          <p key={`${m}${i}`} data-mine>
-            {m}
+        {d.chat.map((m, i) => (
+          <p key={i} data-mine={m.mine ? 'true' : undefined}>
+            {m.text}
           </p>
         ))}
-        {d.answered && <p>{answer}</p>}
       </div>
       <form
         onSubmit={(e) => {
@@ -85,7 +89,7 @@ function Chat({ first, answer, demo }: { first: string; answer: string; demo: De
           const text = box.value.trim();
           if (!text) return;
           box.value = '';
-          set((now) => ({ mine: [...now.mine, text].slice(-6) }));
+          set((now) => ({ chat: [...now.chat, { mine: true, text }] }));
         }}
       >
         <input

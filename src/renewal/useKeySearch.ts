@@ -61,8 +61,8 @@ export function useKeySearch({ active, inputRef, stageRef, onOpen }: Options) {
     [openFirst, wave],
   );
 
-  const latest = useRef({ active, setQuery, wave });
-  latest.current = { active, setQuery, wave };
+  const latest = useRef({ active, query, openFirst, setQuery, wave });
+  latest.current = { active, query, openFirst, setQuery, wave };
 
   /* 실제 키보드 — 첫 화면이 보이고 다른 칸을 쓰는 중이 아닐 때만 받습니다. */
   useEffect(() => {
@@ -82,8 +82,19 @@ export function useKeySearch({ active, inputRef, stageRef, onOpen }: Options) {
       const letter = /^(Key[A-Z]|Digit\d)$/.test(e.code);
       if (mine || letter || at === document.body) sceneRef.current?.pressKey(e.code, true);
       if (letter && !e.repeat) latest.current.wave(columnOf(e.code));
+      // 3D 키를 누르고 나면 초점이 body 에 있습니다. 그때도 Enter · Esc · 지우기가 이어지게 합니다.
+      const loose = at === document.body && latest.current.query !== '';
+      if (loose && e.key === 'Enter') {
+        e.preventDefault();
+        latest.current.openFirst();
+        return;
+      }
+      if (loose && e.key === 'Escape') {
+        latest.current.setQuery('');
+        return;
+      }
       // 여기서 초점을 옮기면 지금 누른 글자부터 입력 칸에 적힙니다.
-      if (!mine && letter && input) {
+      if (!mine && input && (letter || (loose && e.key === 'Backspace'))) {
         input.focus({ preventScroll: true });
         input.setSelectionRange(input.value.length, input.value.length);
       }
