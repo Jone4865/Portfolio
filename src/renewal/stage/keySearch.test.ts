@@ -3,7 +3,7 @@ import { join } from 'path';
 
 import { workItems } from '../content';
 
-import { findProjects, toKeys } from './keySearch';
+import { compose, dropLast, findProjects, jamoAt, toKeys } from './keySearch';
 
 const titles = (q: string) => (findProjects(q) ?? []).map((i) => workItems[i].project.title);
 
@@ -24,6 +24,33 @@ describe('keyboard search', () => {
       const item = workItems.find((w) => w.project.title === t);
       expect(item?.project.stack.some((s) => s.name.startsWith('Vue'))).toBe(true);
     });
+  });
+
+  it('gathers loose jamo into syllables and leaves finished text alone', () => {
+    expect(compose('ㅂㅏㅇㅂㅐㅅㅏ')).toBe('방배사');
+    expect(compose('ㅂㅏㅇ배사')).toBe('방배사');
+    expect(compose('ㄱㅏㅂㅅㅇㅣ')).toBe('값이');
+    expect(compose('ㄱㅏㅂㅅㅣ')).toBe('갑시');
+    expect(compose('ㅇㅗㅏㄴㄹㅛ')).toBe('완료');
+    expect(compose('ㅂㅂㅅ')).toBe('ㅂㅂㅅ');
+    expect(compose('방배사 CMS ㅋㅋ')).toBe('방배사 CMS ㅋㅋ');
+    expect(compose('vue 3')).toBe('vue 3');
+    ['전자결재', '없어', '닭갈비', '의사', '방ㅂ'].forEach((t) => expect(compose(t)).toBe(t));
+  });
+
+  it('deletes one jamo at a time', () => {
+    expect(dropLast('방')).toBe('바');
+    expect(dropLast('바')).toBe('ㅂ');
+    expect(dropLast('ㅂ')).toBe('');
+    expect(dropLast('값')).toBe('갑');
+    expect(dropLast('vue')).toBe('vu');
+    expect(dropLast('')).toBe('');
+  });
+
+  it('maps a key to the jamo printed on it', () => {
+    expect(jamoAt('q')).toBe('ㅂ');
+    expect(jamoAt('k')).toBe('ㅏ');
+    expect(jamoAt('1')).toBe('1');
   });
 
   it('tells an empty query from one without a match', () => {

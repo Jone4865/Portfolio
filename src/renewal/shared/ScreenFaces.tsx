@@ -97,6 +97,7 @@ function Chat({ first, answer, demo }: { first: string; answer: string; demo: De
           aria-label="답장"
           placeholder="답장 쓰기"
           autoComplete="off"
+          spellCheck={false}
           maxLength={60}
         />
         <button type="submit" className="btn">
@@ -438,6 +439,7 @@ export default function Face({ layer, demo }: { layer: ScreenLayer; demo: Demo }
               aria-label="수료자 이름"
               placeholder={d.en ? 'Name' : '이름'}
               autoComplete="off"
+              spellCheck={false}
               maxLength={12}
               value={d.person}
               onChange={(e) => set({ person: e.target.value })}
@@ -575,6 +577,7 @@ export default function Face({ layer, demo }: { layer: ScreenLayer; demo: Demo }
             <span className="lbl">상품명</span>
             <input
               autoComplete="off"
+              spellCheck={false}
               maxLength={16}
               value={d.draft}
               onChange={(e) => set({ draft: e.target.value })}

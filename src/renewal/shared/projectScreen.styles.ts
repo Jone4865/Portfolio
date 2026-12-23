@@ -493,9 +493,20 @@ export const Screen = styled.figure`
     justify-content: center;
   }
 
+  /* 이름이 길어져도 재고 · 상태 칸이 밀려나지 않게, 이름 칸이 남는 폭만 쓰고 넘치면 줄입니다. */
+  .f-stock td:first-child {
+    width: 100%;
+    max-width: 0;
+  }
+
   .f-stock .name {
+    display: block;
+    max-width: calc(100% + 0.4em);
     padding-inline: 0.4em;
     margin-left: -0.4em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .f-stock .name[aria-pressed='true'] {
@@ -738,6 +749,9 @@ export const Screen = styled.figure`
     font-family: var(--mono);
     font-size: 0.88em;
     line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: hidden;
   }
 
   &[data-theme='dark'] {
@@ -768,6 +782,27 @@ export const Screen = styled.figure`
     .count button,
     .turn button {
       width: 36px;
+    }
+
+    /* 단추가 커진 만큼 사이를 줄이고, 그래도 모자라면 이름을 두 줄로 적습니다. */
+    .f-stock td:not(:first-child) {
+      padding-left: 0.4em;
+    }
+
+    .f-stock .count {
+      gap: 0.15em;
+    }
+
+    .f-stock .name {
+      white-space: normal;
+      word-break: keep-all;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    /* 16px 보다 작으면 iOS 가 입력할 때 화면을 확대합니다. */
+    input {
+      font-size: 16px;
     }
   }
 

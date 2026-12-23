@@ -26,6 +26,94 @@ export function toKeys(text: string) {
   return out.toLowerCase();
 }
 
+/* ── 낱자를 글자로 모으기 — 3D 키캡으로 친 한글과, 입력기를 거치지 않고 들어온 첫 낱자를 맞춥니다. */
+const CHO_J = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG_J = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG_J = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']; // prettier-ignore
+/** 두 낱자로 이루어진 모음 · 받침 */
+const PAIRS: Record<string, string> = {
+  ㅘ: 'ㅗㅏ', ㅙ: 'ㅗㅐ', ㅚ: 'ㅗㅣ', ㅝ: 'ㅜㅓ', ㅞ: 'ㅜㅔ', ㅟ: 'ㅜㅣ', ㅢ: 'ㅡㅣ',
+  ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄶ: 'ㄴㅎ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ', ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅀ: 'ㄹㅎ', ㅄ: 'ㅂㅅ',
+}; // prettier-ignore
+const JOIN = Object.fromEntries(Object.entries(PAIRS).map(([whole, parts]) => [parts, whole]));
+const isVowel = (j: string) => j >= 'ㅏ' && j <= 'ㅣ';
+const isJamo = (ch: string) => ch >= 'ㄱ' && ch <= 'ㅣ';
+
+/** 한글 한 글자를 누르는 순서의 낱자로 풉니다. 한글이 아니면 그대로 돌려줍니다. */
+function jamoOf(ch: string) {
+  const n = ch.charCodeAt(0) - 0xac00;
+  const whole =
+    n >= 0 && n < 11172
+      ? CHO_J[Math.floor(n / 588)] + JUNG_J[Math.floor((n % 588) / 28)] + JONG_J[n % 28]
+      : ch;
+  return Array.from(whole)
+    .map((j) => PAIRS[j] ?? j)
+    .join('');
+}
+
+/** 흩어진 낱자를 두벌식 차례대로 글자로 모읍니다. 이미 모인 글은 그대로입니다. 'ㅂㅏㅇ배사' → '방배사' */
+export function compose(text: string) {
+  let out = '';
+  let cho = '';
+  let jung = '';
+  let jong = '';
+  const flush = () => {
+    if (cho && jung) {
+      const code = CHO_J.indexOf(cho) * 588 + JUNG_J.indexOf(jung) * 28 + JONG_J.indexOf(jong);
+      out += String.fromCharCode(0xac00 + code);
+    } else out += cho + jung;
+    cho = jung = jong = '';
+  };
+  for (const ch of text.normalize('NFC')) {
+    const parts = jamoOf(ch);
+    if (!isJamo(parts[0])) {
+      flush();
+      out += ch;
+      continue;
+    }
+    for (const j of parts) {
+      if (isVowel(j)) {
+        if (jong) {
+          // 받침이 다음 글자의 첫소리로 넘어갑니다.
+          const pair = PAIRS[jong];
+          const move = pair ? pair[1] : jong;
+          jong = pair ? pair[0] : '';
+          flush();
+          cho = move;
+          jung = j;
+        } else if (jung && JOIN[jung + j]) jung = JOIN[jung + j];
+        else if (cho && !jung) jung = j;
+        else {
+          flush();
+          jung = j;
+        }
+      } else if (cho && jung && !jong && JONG_J.includes(j)) jong = j;
+      else if (jong && JOIN[jong + j]) jong = JOIN[jong + j];
+      else {
+        flush();
+        cho = j;
+      }
+    }
+  }
+  flush();
+  return out;
+}
+
+/** 마지막 낱자 하나를 지웁니다. '방' → '바' */
+export function dropLast(text: string) {
+  const chars = Array.from(text);
+  const last = chars.pop();
+  if (!last) return '';
+  const parts = jamoOf(last);
+  return chars.join('') + (isJamo(parts[0]) ? compose(parts.slice(0, -1)) : '');
+}
+
+/** 자판의 영문 키를 그 자리의 한글 낱자로 — 'q' → 'ㅂ' */
+export function jamoAt(key: string) {
+  const at = JAMO.indexOf(key);
+  return at < 0 ? key : String.fromCharCode(0x3131 + at);
+}
+
 /** 한글 글자마다 첫소리만 — '방배사' → 'qqt' */
 const initials = (text: string) =>
   toKeys(

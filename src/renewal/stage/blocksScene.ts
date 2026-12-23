@@ -38,7 +38,7 @@ import { blockLayout } from './blocksLayout';
 import type { BlockCard, BlockSpec, KeySpec } from './blocksLayout';
 
 export type BlocksSceneOptions = {
-  /** 세로 배치 · 그림자 없음 · 낮은 DPR */
+  /** 세로 배치 · 작은 그림자 지도 · 낮은 DPR */
   mobile: boolean;
   cards: BlockCard[];
   onHover?: (card: number | null) => void;
@@ -135,7 +135,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
-  renderer.shadowMap.enabled = !mobile;
+  renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const cv = renderer.domElement;
   cv.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y';
@@ -149,25 +149,25 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(26, 1, 0.1, 200);
-  scene.add(new HemisphereLight(0xffffff, 0x35353d, 1.5));
-  const key = new DirectionalLight(0xffffff, 2.4);
+  // 둘레 빛은 낮추고 주 조명을 올려, 윗면과 옆면 · 그림자의 차이가 또렷합니다.
+  scene.add(new HemisphereLight(0xffffff, 0x35353d, 0.85));
+  const key = new DirectionalLight(0xffffff, 3.1);
   key.position.set(-6, 14, 5);
   scene.add(key);
-  if (!mobile) {
-    key.castShadow = true;
-    key.shadow.mapSize.set(1536, 1536);
-    key.shadow.radius = 5;
-    key.shadow.bias = -0.0006;
-    key.shadow.normalBias = 0.03;
-    Object.assign(key.shadow.camera, {
-      left: -10,
-      right: 10,
-      top: 9,
-      bottom: -9,
-      near: 2,
-      far: 34,
-    });
-  }
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(mobile ? 1024 : 2048);
+  key.shadow.radius = mobile ? 3 : 5;
+  key.shadow.bias = -0.0006;
+  key.shadow.normalBias = 0.03;
+  const reach = mobile ? 7 : 11;
+  Object.assign(key.shadow.camera, {
+    left: -reach,
+    right: reach,
+    top: reach,
+    bottom: -reach,
+    near: 2,
+    far: 34,
+  });
   const rim = new DirectionalLight(0xffb59c, 0.8);
   rim.position.set(9, 5, -8);
   scene.add(rim);
@@ -180,7 +180,8 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   plan.plates.forEach((q) => {
     const plate = new Mesh(track(new RoundedBoxGeometry(q.w, 0.3, q.d, 3, 0.14)), plateMat);
     plate.position.set(q.x, -0.15, q.z);
-    plate.receiveShadow = !mobile;
+    plate.receiveShadow = true;
+    plate.castShadow = true;
     board.add(plate);
   });
 
@@ -312,8 +313,8 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       mat,
     );
     body.position.y = spec.h / 2;
-    body.castShadow = !mobile;
-    body.receiveShadow = !mobile;
+    body.castShadow = true;
+    body.receiveShadow = true;
     g.add(body);
     const label = labelMesh(spec, i);
     if (label) g.add(label);
@@ -405,7 +406,8 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     const mat = track(new MeshStandardMaterial({ color: KEY_COLORS[spec.tone], roughness: 0.55 }));
     const body = new Mesh(capGeometry(spec.w, spec.d), mat);
     body.position.y = KEY_H / 2;
-    body.castShadow = !mobile;
+    body.castShadow = true;
+    body.receiveShadow = true;
     g.add(body);
     if (spec.label) {
       const m = new Mesh(keyLabelGeometry(i, Math.min(spec.w, spec.d) * 0.84), keyLabelMat);

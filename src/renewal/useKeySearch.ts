@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 
 import type { BlocksSceneHandle } from './stage/blocksScene';
-import { findProjects } from './stage/keySearch';
+import { compose, dropLast, findProjects, jamoAt } from './stage/keySearch';
 
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 
@@ -12,6 +12,14 @@ function columnOf(code: string) {
   const row = ROWS.find((r) => ch && r.includes(ch));
   return row ? (row.indexOf(ch) + 0.5) / 10 : 0.9;
 }
+
+/** 글이 비어 있을 때 이 키들은 페이지를 넘기는 데 씁니다. */
+const SCROLL_KEYS = [' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'];
+const HANGUL = /^[ㄱ-ㅣ가-힣]/;
+
+const finePointer = () =>
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 const isTextField = (el: Element | null) =>
   !!el && (el.matches('input, textarea, select') || (el as HTMLElement).isContentEditable);
@@ -36,8 +44,16 @@ export function useKeySearch({ active, inputRef, stageRef, onOpen }: Options) {
   const [beat, setBeat] = useState<Beat>({ n: 0, at: 0 });
   const sceneRef = useRef<BlocksSceneHandle | null>(null);
 
+  /** 입력기가 꺼진 채 영문으로 들어온 첫 글자 — 뒤에 한글이 이어지면 그 자리의 낱자로 읽습니다. */
+  const [looseHead, setLooseHead] = useState(false);
+
   const found = useMemo(() => findProjects(query), [query]);
-  const shownText = query || demo;
+  // 입력 칸 밖에서 치기 시작하면 첫 낱자가 조합에서 빠져 따로 적힐 수 있어, 보여 줄 때 모읍니다.
+  const tidy = useMemo(() => {
+    const head = looseHead && HANGUL.test(query.slice(1)) ? jamoAt(query[0]) : query.slice(0, 1);
+    return compose(head + query.slice(1));
+  }, [looseHead, query]);
+  const shownText = tidy || demo;
   const shownFound = useMemo(() => findProjects(shownText), [shownText]);
 
   const setQuery = useCallback((next: string) => {
@@ -55,14 +71,57 @@ export function useKeySearch({ active, inputRef, stageRef, onOpen }: Options) {
       wave(columnOf(code));
       if (ch === '\n') openFirst();
       else if (ch === 'esc') setText('');
-      else if (ch === '\b') setText((t) => Array.from(t).slice(0, -1).join(''));
-      else setText((t) => (t + ch).trimStart().slice(0, 40));
+      else if (ch === '\b') setText(dropLast);
+      else
+        setText((t) =>
+          compose(t + ch)
+            .trimStart()
+            .slice(0, 40),
+        );
     },
     [openFirst, wave],
   );
 
   const latest = useRef({ active, query, openFirst, setQuery, wave });
   latest.current = { active, query, openFirst, setQuery, wave };
+
+  useEffect(() => {
+    if (!query) setLooseHead(false);
+  }, [query]);
+
+  /*
+   * 마우스 · 키보드 기기에서는 첫 화면이 보이는 동안 입력 칸에 초점을 둡니다.
+   * 칸 밖에서 치기 시작하면 한글 입력기가 첫 글자를 조합하지 못하기 때문입니다.
+   * 다른 곳에 초점이 있으면 건드리지 않고, 첫 화면을 지나가면 초점을 풉니다.
+   */
+  useEffect(() => {
+    const stage = stageRef.current;
+    const input = inputRef.current;
+    if (!stage || !input || !finePointer() || typeof IntersectionObserver !== 'function') {
+      return undefined;
+    }
+    const idle = () => !document.activeElement || document.activeElement === document.body;
+    const take = () => {
+      if (latest.current.active && idle()) input.focus({ preventScroll: true });
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.intersectionRatio >= 0.6) take();
+        else if (document.activeElement === input) input.blur();
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(stage);
+    // 3D 키나 빈 곳을 마우스로 누른 뒤에도 이어서 칠 수 있게 합니다. 글을 긁는 중이면 두어 둡니다.
+    const up = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && window.getSelection()?.isCollapsed !== false) take();
+    };
+    stage.addEventListener('pointerup', up);
+    return () => {
+      io.disconnect();
+      stage.removeEventListener('pointerup', up);
+    };
+  }, [inputRef, stageRef]);
 
   /* 실제 키보드 — 첫 화면이 보이고 다른 칸을 쓰는 중이 아닐 때만 받습니다. */
   useEffect(() => {
@@ -95,6 +154,7 @@ export function useKeySearch({ active, inputRef, stageRef, onOpen }: Options) {
       }
       // 여기서 초점을 옮기면 지금 누른 글자부터 입력 칸에 적힙니다.
       if (!mine && input && (letter || (loose && e.key === 'Backspace'))) {
+        if (latest.current.query === '' && /^[a-z]$/i.test(e.key)) setLooseHead(true);
         input.focus({ preventScroll: true });
         input.setSelectionRange(input.value.length, input.value.length);
       }
@@ -118,6 +178,11 @@ export function useKeySearch({ active, inputRef, stageRef, onOpen }: Options) {
   const onInputKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLInputElement>) => {
       if (e.nativeEvent.isComposing) return;
+      // 빈 칸에서는 스페이스 · 화살표가 평소처럼 페이지를 넘기게 초점을 내려놓습니다.
+      if (!query && SCROLL_KEYS.includes(e.key)) {
+        e.currentTarget.blur();
+        return;
+      }
       if (e.key === 'Enter') {
         e.preventDefault();
         openFirst();
