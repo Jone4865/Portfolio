@@ -1,7 +1,7 @@
 import styled, { createGlobalStyle } from 'styled-components';
 
 /**
- * 리뉴얼 판의 색 · 글자 · 간격 값.
+ * 첫 페이지의 색 · 글자 · 간격 값.
  * 예전 전역 스타일(styled/globalStyles)이 같이 실려 있어 선택자를 한 단계 높여 덮습니다.
  */
 export const RenewalGlobal = createGlobalStyle`
@@ -152,9 +152,4 @@ export const Root = styled.div`
       transform: none;
     }
   }
-`;
-
-export const Loading = styled.div`
-  min-height: 100vh;
-  background: var(--stage);
 `;

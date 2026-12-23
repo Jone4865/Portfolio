@@ -14,7 +14,7 @@ type ProjectDetailProps = {
   hideTitle?: boolean;
 };
 
-/** 프로젝트 하나의 글 — 목적 · 팀 구성 → 한 일 → 기술 → 링크 순서. 세 판이 같이 씁니다. */
+/** 프로젝트 하나의 글 — 목적 · 팀 구성 → 한 일 → 기술 → 링크 순서. */
 export default function ProjectDetail({
   item,
   activeExp = null,

@@ -374,6 +374,10 @@ export const Principles = styled.div`
     grid-column: 6 / -1;
     display: grid;
     gap: clamp(20px, 3vw, 40px);
+  }
+
+  /* 전역의 ol 여백 0(renewalRoot.styles)보다 앞서도록 한 단계 높입니다. */
+  && ol {
     padding-top: 0.5em;
   }
 

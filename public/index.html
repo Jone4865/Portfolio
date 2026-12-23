@@ -66,7 +66,7 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <title>프론트엔드 개발자 채종원 | 포트폴리오</title>
-    <!-- 첫 화면 글(#first-paint)의 스타일 — 값은 renewal/variantC/pageC.styles.ts · layout.styles.ts 와 같아야 합니다. -->
+    <!-- 첫 화면 글(#first-paint)의 스타일 — 값은 renewal/homePage.styles.ts · shared/layout.styles.ts 와 같아야 합니다. -->
     <style>
       html {
         background: #0b0b0c;
@@ -272,8 +272,8 @@
   </head>
   <body>
     <!--
-      기본 판(플레이그라운드)의 첫 화면 글 — 스크립트를 기다리지 않고 먼저 그립니다.
-      판이 그려지는 순간 PageC 가 이 요소를 지웁니다(renewal/shared/firstPaint.ts).
+      첫 화면 글 — 스크립트를 기다리지 않고 먼저 그립니다.
+      React 가 그리는 순간 HomePage 가 이 요소를 지웁니다(renewal/shared/firstPaint.ts).
       문구는 renewal/content.tsx 와 같아야 하며 firstPaint.test.ts 가 확인합니다.
     -->
     <div id="first-paint">
@@ -324,21 +324,11 @@
       </div>
     </div>
     <script>
-      // 다른 주소 · 다른 디자인 판 · 자리표(#work …)로 들어오면 첫 화면 글을 그리기 전에 치웁니다.
+      // 다른 주소나 자리표(#work …)로 들어오면 첫 화면 글을 그리기 전에 치웁니다.
       (function () {
         var el = document.getElementById('first-paint');
-        var v = (new URLSearchParams(location.search).get('v') || '').toLowerCase();
-        try {
-          if (!/^(a|ab|c)$/.test(v))
-            v = (localStorage.getItem('portfolio-variant') || '').toLowerCase();
-        } catch (e) {}
         var hash = location.hash;
-        if (
-          location.pathname !== '/' ||
-          v === 'a' ||
-          v === 'ab' ||
-          (hash && hash !== '#main-content')
-        ) {
+        if (location.pathname !== '/' || (hash && hash !== '#main-content')) {
           el.remove();
         } else if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) {
           el.querySelector('kbd').textContent = 'Ctrl K';

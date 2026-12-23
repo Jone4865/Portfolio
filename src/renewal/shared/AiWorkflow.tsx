@@ -9,7 +9,7 @@ import { AiGrid, Principles, Team } from './aiWorkflow.styles';
 import { delay } from './useReveal';
 import WorkPanel from './WorkPanel';
 
-/** 그림 속 예시 — 첫 화면 작업 패널과 같은 가상의 정산 목록 화면을 씁니다. */
+/** 그림 속 예시 — 아래 작업 패널과 같은 가상의 정산 목록 화면을 씁니다. */
 const TRACE = [
   { kind: '컴포넌트', file: 'SettlementList.vue', pass: '화면에서 필터를 고릅니다.' },
   { kind: '컴포저블', file: 'useSettlementFilter.ts', pass: 'filter 값이 조회 조건으로 바뀝니다.' },
@@ -36,13 +36,8 @@ const RULES = [
   '왜 이렇게 고쳤는지 코드 근거로 설명한다',
 ];
 
-type AiWorkflowProps = {
-  /** 첫 화면에 작업 패널이 없는 판(C)에서는 이 섹션 위에 패널을 둡니다. */
-  withPanel?: boolean;
-};
-
 /** AI와 함께 일하는 방식 — 쓰는 방식 세 가지를 화면 조각과 함께, 이어서 팀 생산성과 원칙 */
-export default function AiWorkflow({ withPanel = false }: AiWorkflowProps) {
+export default function AiWorkflow() {
   const { title, lead, usage, productivity, principles, closing, link } = aiWorkflow;
   const [at, setAt] = useState(TRACE.length - 1);
 
@@ -50,7 +45,7 @@ export default function AiWorkflow({ withPanel = false }: AiWorkflowProps) {
     <>
       <Field data-tone="paper2" id={SECTION.ai} aria-labelledby="ai-title">
         <Frame>
-          <AiGrid data-panel={withPanel ? 'true' : undefined}>
+          <AiGrid data-panel="true">
             <div className="hd">
               <Head id="ai-title" data-reveal>
                 {title}
@@ -60,12 +55,10 @@ export default function AiWorkflow({ withPanel = false }: AiWorkflowProps) {
               </Lead>
             </div>
 
-            {withPanel && (
-              <div className="wide" data-reveal>
-                <WorkPanel />
-                <p className="note">{hero.panelNote}</p>
-              </div>
-            )}
+            <div className="wide" data-reveal>
+              <WorkPanel />
+              <p className="note">{hero.panelNote}</p>
+            </div>
 
             <figure className="f1" data-ui data-reveal aria-label="데이터 흐름 추적 예시">
               <figcaption>

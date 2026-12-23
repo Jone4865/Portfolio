@@ -7,7 +7,7 @@ import { workItems } from '../content';
 import { blockLayout } from './blocksLayout';
 import type { BlockCard } from './blocksLayout';
 import type { BlocksSceneHandle } from './blocksScene';
-import { Fallback, StageBox } from './pageC.styles';
+import { Fallback, StageBox } from '../homePage.styles';
 
 const PORTRAIT = '(max-width: 599px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';

@@ -23,7 +23,7 @@ function Row({ item }: { item: WorkItem }) {
   );
 }
 
-/** 프로젝트 여섯을 차례로 놓은 평범한 목록 — 판 C 에서 3D 장면을 건너뛰고 바로 읽는 자리입니다. */
+/** 프로젝트 여섯을 차례로 놓은 목록 — 3D 장면을 건너뛰고 바로 읽는 자리입니다. */
 export default function WorkList() {
   return (
     <Field data-tone="paper" id={SECTION.work} aria-labelledby="work-title">

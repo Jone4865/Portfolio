@@ -3,11 +3,10 @@ import { heroTypingSteps } from 'data/heroTyping';
 import { profile } from 'data/profile';
 import { earlierProjects, projects } from 'data/projects';
 import { experienceGroups, techGroups } from 'data/siderTech';
-import type { TechItem } from 'data/siderTech';
 import type { Project } from 'types/project';
 
 /**
- * 세 판(A · AB · C)이 같이 쓰는 내용.
+ * 첫 페이지의 내용.
  * 프로필 · 프로젝트 · AI 서술은 data/ 의 원본을 그대로 읽고, 여기에는 새 구성에 필요한 묶음과 짧은 문구만 둡니다.
  */
 export const SECTION = {
@@ -31,9 +30,6 @@ export const hero = {
   panelNote:
     '업무 흐름을 예시 데이터로 다시 구성한 화면입니다. 표와 단계는 직접 눌러 볼 수 있습니다.',
 };
-
-/** 첫 화면에서 바로 여는 최근 프로젝트 — 목록 앞의 셋 */
-export const RECENT_COUNT = 3;
 
 /** 맨 아래 줄에 적는 마지막 수정 날짜 — 내용을 고치면 같이 바꿉니다. */
 export const updatedAt = '2026.12.23';
@@ -75,11 +71,5 @@ export function splitExperience(line: string): [string, string | null] {
   if (at < 0) return [line, null];
   return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
 }
-
-/** 첫 화면 아래 띠에 쓰는 주력 스택 — 사이드바 데이터의 언어 · 프레임워크와 실무 Vue */
-export const coreStack: TechItem[] = [
-  ...techGroups.slice(0, 2).reduce<TechItem[]>((acc, g) => acc.concat(g.items), []),
-  ...(experienceGroups[0]?.items.slice(0, 1) ?? []),
-];
 
 export { aiWorkflow, earlierProjects, experienceGroups, profile, projects, techGroups };

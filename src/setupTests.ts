@@ -16,17 +16,6 @@ if (typeof globalThis.PointerEvent === 'undefined') {
   globalThis.PointerEvent = PointerEventPolyfill as typeof PointerEvent;
 }
 
-jest.mock('react-typical', () => {
-  const mockReact = require('react');
-  return function MockTypical() {
-    return mockReact.createElement(
-      'span',
-      { 'data-testid': 'hero-typing' },
-      'Developer 채종원의 포트폴리오입니다.',
-    );
-  };
-});
-
 jest.mock('hooks', () => {
   const actual = jest.requireActual('hooks');
   return {
@@ -36,6 +25,5 @@ jest.mock('hooks', () => {
       isTablet: false,
       isMobile: true,
     }),
-    useSidebarHeight: () => 800,
   };
 });

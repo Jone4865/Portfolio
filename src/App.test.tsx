@@ -1,10 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import AppShell from 'app/AppShell';
 import { projects } from 'data/projects';
 import { profile } from 'data/profile';
-import { VARIANT_STORAGE_KEY } from 'renewal/variant';
 
 function renderApp(initialEntry = '/') {
   return render(
@@ -14,7 +13,6 @@ function renderApp(initialEntry = '/') {
   );
 }
 
-// 판마다 청크를 따로 받으므로(lazy) 첫 화면을 기다렸다가 봅니다.
 const findTitle = () => screen.findByRole('heading', { level: 1 }, { timeout: 8000 });
 
 describe('AppShell smoke tests', () => {
@@ -45,32 +43,20 @@ describe('AppShell smoke tests', () => {
     expect(screen.getByText('페이지를 찾을 수 없습니다')).toBeInTheDocument();
   });
 
-  it.each(['a', 'ab', 'c'])('renders every active project in variant %s', async (v) => {
-    renderApp(`/?v=${v}`);
+  it('renders every active project with its opener', async () => {
+    renderApp('/');
     await findTitle();
-
+    expect(screen.getByRole('list', { name: '프로젝트 열기' })).toBeInTheDocument();
     projects.forEach((project) => {
       expect(screen.getAllByText(project.title).length).toBeGreaterThan(0);
     });
-    expect(window.localStorage.getItem(VARIANT_STORAGE_KEY)).toBe(v);
   });
 
-  it('opens the playground by default for new visitors', async () => {
-    renderApp('/');
+  // 디자인 판을 고르던 예전 주소(?v=a)로 들어와도 같은 화면이 나와야 합니다.
+  it('ignores the retired design variant query', async () => {
+    renderApp('/?v=a');
     await findTitle();
-    expect(await screen.findByRole('list', { name: '프로젝트 열기' })).toBeInTheDocument();
-    expect(document.querySelector('main')?.getAttribute('data-variant')).toBe('c');
-  });
-
-  it('switches the design variant and remembers it', async () => {
-    renderApp('/');
-    await findTitle();
-
-    fireEvent.click(screen.getByRole('button', { name: /디자인 판/ }));
-    const menu = screen.getByRole('group', { name: '디자인 판 고르기' });
-    fireEvent.click(within(menu).getByRole('button', { name: /제품 화면/ }));
-
-    await waitFor(() => expect(window.localStorage.getItem(VARIANT_STORAGE_KEY)).toBe('a'));
-    expect(document.querySelector('main')?.getAttribute('data-variant')).toBe('a');
+    expect(screen.getByRole('list', { name: '프로젝트 열기' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /디자인 판/ })).not.toBeInTheDocument();
   });
 });

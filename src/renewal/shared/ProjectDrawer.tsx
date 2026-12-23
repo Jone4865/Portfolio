@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { screenNote, workItems } from '../content';
-import Icon from '../shared/Icon';
-import ProjectDetail from '../shared/ProjectDetail';
-import ProjectScreen from '../shared/ProjectScreen';
+import Icon from './Icon';
+import ProjectDetail from './ProjectDetail';
+import ProjectScreen from './ProjectScreen';
 
-import { Drawer } from './pageC.styles';
+import { Drawer } from '../homePage.styles';
 
 type ProjectDrawerProps = {
   /** 보여 줄 프로젝트 — null 이면 닫혀 있습니다. */

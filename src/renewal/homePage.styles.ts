@@ -201,12 +201,10 @@ export const Playground = styled.section`
     }
   }
 
-  /* 왼쪽 아래는 '디자인 판' 단추 자리입니다. */
   .dock {
     display: grid;
     justify-items: end;
     gap: 4px;
-    padding-left: 220px;
     text-align: right;
   }
 

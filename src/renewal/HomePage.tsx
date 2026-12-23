@@ -2,21 +2,21 @@ import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 
 import { MOD_KEY } from 'component/palette/CommandPalette';
 
-import { hero, navLinks, profile, SECTION, workItems } from '../content';
-import AiWorkflow from '../shared/AiWorkflow';
-import { removeFirstPaint } from '../shared/firstPaint';
-import Icon from '../shared/Icon';
-import { Button, Frame } from '../shared/layout.styles';
-import { About, Contact, Lists } from '../shared/Sections';
-import WorkList from '../shared/WorkList';
-import type { PageProps } from '../types';
+import { hero, navLinks, profile, SECTION, workItems } from './content';
+import AiWorkflow from './shared/AiWorkflow';
+import { removeFirstPaint } from './shared/firstPaint';
+import Icon from './shared/Icon';
+import { Button, Frame } from './shared/layout.styles';
+import { About, Contact, Lists } from './shared/Sections';
+import WorkList from './shared/WorkList';
+import type { PageProps } from './types';
 
-import BlocksStage from './BlocksStage';
-import { HudBar, Playground } from './pageC.styles';
-import ProjectDrawer from './ProjectDrawer';
+import BlocksStage from './stage/BlocksStage';
+import { HudBar, Playground } from './homePage.styles';
+import ProjectDrawer from './shared/ProjectDrawer';
 
-/** 판 C — 플레이그라운드. 3D 블록 첫 화면 + 스크롤해도 따라오는 이름 · 연락처 + 평범한 목록 */
-export default function PageC({ onOpenPalette }: PageProps) {
+/** 첫 페이지 — 3D 블록 첫 화면 + 스크롤해도 따라오는 이름 · 연락처 + 평범한 목록 */
+export default function HomePage({ onOpenPalette }: PageProps) {
   const [picked, setPicked] = useState<number | null>(null);
   /** 블록에 올린 것과 이름 줄에 올린 것 — 미리보기는 둘 다, 블록 띄우기는 이름 줄만 씁니다. */
   const [onBlock, setOnBlock] = useState<number | null>(null);
@@ -134,7 +134,7 @@ export default function PageC({ onOpenPalette }: PageProps) {
 
       <ProjectDrawer index={picked} onChange={change} />
       <WorkList />
-      <AiWorkflow withPanel />
+      <AiWorkflow />
       <About />
       <Lists />
       <Contact />

@@ -3,8 +3,6 @@ import { useMemo } from 'react';
 import type { PaletteItem } from 'component/palette/CommandPalette';
 
 import { aiWorkflow, earlierProjects, profile, SECTION, workItems } from './content';
-import { VARIANTS } from './variant';
-import type { VariantId } from './variant';
 
 const initials = (title: string) => {
   const words = title.split(/[\s\-–·]+/).filter(Boolean);
@@ -37,8 +35,8 @@ async function copyText(text: string) {
   }
 }
 
-/** ⌘K 명령 팔레트 항목 — 프로젝트 · 섹션 · 연락처 복사 · 디자인 판 바꾸기 */
-export function usePaletteItems(variant: VariantId, setVariant: (id: VariantId) => void) {
+/** ⌘K 명령 팔레트 항목 — 프로젝트 · 섹션 · 연락처 복사 */
+export function usePaletteItems() {
   return useMemo<PaletteItem[]>(
     () => [
       ...workItems.map((w, idx) => ({
@@ -101,17 +99,7 @@ export function usePaletteItems(variant: VariantId, setVariant: (id: VariantId) 
         kw: 'email mail 메일 연락 contact',
         run: () => copyText(profile.email),
       },
-      ...VARIANTS.filter((v) => v.id !== variant).map((v) => ({
-        id: `variant-${v.id}`,
-        group: '디자인 판',
-        title: `${v.name} 판으로 보기`,
-        sub: v.note,
-        icon: v.id.toUpperCase(),
-        hint: '↵',
-        kw: `design variant 디자인 판 버전 ${v.id}`,
-        run: () => setVariant(v.id),
-      })),
     ],
-    [variant, setVariant],
+    [],
   );
 }
