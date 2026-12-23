@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { MOD_KEY } from 'component/palette/CommandPalette';
 
@@ -8,8 +8,10 @@ import { removeFirstPaint } from './shared/firstPaint';
 import Icon from './shared/Icon';
 import { Button, Frame } from './shared/layout.styles';
 import { About, Contact, Lists } from './shared/Sections';
+import WaveTitle from './shared/WaveTitle';
 import WorkList from './shared/WorkList';
 import type { PageProps } from './types';
+import { useKeySearch } from './useKeySearch';
 
 import BlocksStage from './stage/BlocksStage';
 import { HudBar, Playground } from './homePage.styles';
@@ -30,6 +32,15 @@ export default function HomePage({ onOpenPalette }: PageProps) {
     () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches,
     [],
   );
+
+  const stageRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const keys = useKeySearch({ active: picked === null, inputRef, stageRef, onOpen: setPicked });
+  const first = keys.found?.length ? workItems[keys.found[0]].project.title : null;
+  const enter = touch ? 'enter 키로' : 'Enter 로';
+  const answer =
+    keys.found &&
+    (first ? `${keys.found.length}건, ${enter} ${first} 열기` : '맞는 프로젝트가 없습니다.');
 
   useLayoutEffect(removeFirstPaint, []);
 
@@ -70,21 +81,22 @@ export default function HomePage({ onOpenPalette }: PageProps) {
         </Frame>
       </HudBar>
 
-      <Playground data-tone="stage" as="header">
+      <Playground ref={stageRef} data-tone="stage" as="header">
         <BlocksStage
           active={picked === null}
           focus={onName ?? picked}
+          text={keys.shownText}
+          found={keys.shownFound}
+          sceneRef={keys.sceneRef}
+          onKey={keys.onKey}
+          onDemo={keys.setDemo}
           onHover={setOnBlock}
           onPick={setPicked}
           onStatic={setFlat}
         />
         <Frame className="hud">
           <div className="intro">
-            <h1>
-              {hero.titleLines.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </h1>
+            <WaveTitle lines={hero.titleLines} beat={keys.beat} />
             <p>{hero.lead}</p>
             <Button href={`#${SECTION.work}`}>
               목록으로 보기
@@ -103,20 +115,43 @@ export default function HomePage({ onOpenPalette }: PageProps) {
                 <>
                   <b>{shownItem.title}</b> {shownItem.subTitle}
                 </>
+              ) : answer ? (
+                answer
               ) : flat ? (
-                '이름이 적힌 칸을 누르면 프로젝트가 열립니다.'
+                '이름, 기술, 초성으로 프로젝트를 찾습니다.'
               ) : touch ? (
-                '빈 곳을 누르면 블록이 튀어 오릅니다. 이름이 적힌 블록을 누르면 프로젝트가 열립니다.'
+                '키를 눌러 보십시오. 이름, 기술, 초성으로 프로젝트를 찾습니다.'
               ) : (
-                '블록을 밀거나 빈 곳을 눌러 보십시오. 이름이 적힌 블록을 누르면 프로젝트가 열립니다.'
+                '키보드를 쳐 보십시오. 이름, 기술, 초성으로 프로젝트를 찾습니다.'
               )}
             </p>
+            <label className="find">
+              <Icon name="search" />
+              <input
+                ref={inputRef}
+                type="text"
+                inputMode="search"
+                enterKeyHint="go"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                aria-label="프로젝트 찾기"
+                placeholder="프로젝트 찾기"
+                value={keys.query}
+                onChange={(e) => keys.setQuery(e.target.value)}
+                onKeyDown={keys.onInputKeyDown}
+              />
+            </label>
+            <span className="say" role="status">
+              {answer}
+            </span>
             <ul aria-label="프로젝트 열기">
               {workItems.map((w, i) => (
                 <li key={w.id}>
                   <button
                     type="button"
-                    data-on={preview === i ? 'true' : undefined}
+                    data-on={preview === i || keys.shownFound?.includes(i) ? 'true' : undefined}
+                    data-dim={keys.shownFound && !keys.shownFound.includes(i) ? 'true' : undefined}
                     onClick={() => setPicked(i)}
                     onPointerEnter={(e) => e.pointerType === 'mouse' && setOnName(i)}
                     onPointerLeave={() => setOnName(null)}

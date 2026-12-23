@@ -14,14 +14,14 @@ type ProjectDrawerProps = {
 };
 
 const CLOSE_MS = 200;
-const UNFOLD_MS = 460;
+const FOLD_MS = 460;
 const reduced = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * 블록이나 이름을 누르면 옆에서 나오는 프로젝트 서랍. 포커스 가두기 · Esc · 되돌리기는 <dialog> 가 맡습니다.
- * 화면 그림은 납작하게 들어왔다가 층으로 벌어지고, 이전 · 다음(← →)은 넘기는 쪽에서 밀려 들어옵니다.
+ * 화면은 층으로 벌어진 채 들어왔다가 납작하게 맞춰지고(그때부터 만질 수 있습니다), 이전 · 다음(← →)은 넘기는 쪽에서 밀려 들어옵니다.
  */
 export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -78,11 +78,11 @@ export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
     ref.current?.scrollTo?.(0, 0);
     if (index === null) return undefined;
     if (reduced()) {
-      setUnfolded(true);
+      setUnfolded(false);
       return undefined;
     }
-    setUnfolded(false);
-    const timer = window.setTimeout(() => setUnfolded(true), UNFOLD_MS);
+    setUnfolded(true);
+    const timer = window.setTimeout(() => setUnfolded(false), FOLD_MS);
     return () => window.clearTimeout(timer);
   }, [index]);
 
@@ -106,6 +106,8 @@ export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
       // 명령 팔레트(⌘K)는 dialog 아래에 깔리므로 서랍을 먼저 닫습니다.
       if ((e.metaKey || e.ctrlKey) && e.code === 'KeyK') close();
       else if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // 화면 속 입력 칸에서는 화살표가 글자 사이를 옮깁니다.
+      else if ((e.target as Element | null)?.matches?.('input, textarea')) return;
       else if (e.key === 'ArrowRight') go(1);
       else if (e.key === 'ArrowLeft') go(-1);
     };
@@ -151,7 +153,7 @@ export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
             key={item.id}
             data-dir={dir === 0 ? undefined : dir > 0 ? 'next' : 'prev'}
           >
-            <ProjectScreen item={item} open={unfolded} activeExp={exp} onPickExp={setExp} />
+            <ProjectScreen item={item} open={unfolded || exp !== null} activeExp={exp} />
             <p className="note">{screenNote}</p>
             <ProjectDetail item={item} activeExp={exp} onPickExp={setExp} hideTitle />
           </div>

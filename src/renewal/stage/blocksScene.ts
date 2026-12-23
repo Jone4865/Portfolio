@@ -1,6 +1,9 @@
 /**
- * 첫 화면의 3D 장면 — 관리자 화면 하나를 부품 블록으로 놓았습니다.
+ * 첫 화면의 3D 장면 — 업무 화면 하나를 부품 블록으로 놓고, 그 앞에 키보드를 두었습니다.
  *
+ * - 키캡을 누르거나 실제 키보드를 치면 키가 눌리고, 글자가 검색 칸으로 날아가 적힙니다(onKey).
+ * - 찾은 프로젝트의 블록은 주황으로 솟고 나머지는 어두워집니다(setQuery).
+ * - 처음 한 번은 스스로 짧은 낱말을 쳐서 쓰는 법을 보여 주고, 손대면 바로 멈춥니다(onDemo).
  * - 블록마다 제자리로 돌아가는 스프링이 있고, 위로 뜬 블록은 중력으로 떨어져 한두 번 튑니다.
  * - 포인터가 지나간 빠르기만큼 블록이 밀리고, 마우스로 집어 옮길 수 있고, 빈 곳을 누르면 물결처럼 튀어 오릅니다.
  * - 프로젝트 이름이 적힌 블록은 올리면 솟고(onHover) 누르면 열립니다(onPick).
@@ -32,7 +35,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 import { blockLayout } from './blocksLayout';
-import type { BlockCard, BlockSpec } from './blocksLayout';
+import type { BlockCard, BlockSpec, KeySpec } from './blocksLayout';
 
 export type BlocksSceneOptions = {
   /** 세로 배치 · 그림자 없음 · 낮은 DPR */
@@ -40,6 +43,10 @@ export type BlocksSceneOptions = {
   cards: BlockCard[];
   onHover?: (card: number | null) => void;
   onPick?: (card: number) => void;
+  /** 3D 키캡을 눌렀을 때 — 글자 하나 또는 '\b'(지우기) · '\n'(열기) · 'esc'(모두 지움) */
+  onKey?: (ch: string, code: string) => void;
+  /** 스스로 치는 시범 글자. 빈 글자면 끝났습니다. */
+  onDemo?: (text: string) => void;
   /** 첫 프레임을 그린 뒤 */
   onReady?: () => void;
 };
@@ -48,8 +55,37 @@ export type BlocksSceneHandle = {
   setActive: (active: boolean) => void;
   /** 화면의 프로젝트 링크에 포인터 · 포커스가 있을 때 짝 블록을 띄웁니다. */
   setFocus: (card: number | null) => void;
+  /** 검색 칸의 글자와 찾은 프로젝트(null 이면 찾지 않는 중) */
+  setQuery: (text: string, found: number[] | null) => void;
+  /** 실제 키보드의 키를 눌렀거나 뗐을 때 */
+  pressKey: (code: string, on: boolean) => void;
+  releaseKeys: () => void;
+  /** 스스로 치는 시범을 멈추고 다시 하지 않습니다. */
+  stopDemo: () => void;
   dispose: () => void;
 };
+
+type Key = {
+  spec: KeySpec;
+  g: Group;
+  mat: MeshStandardMaterial;
+  base: Color;
+  /** 눌린 깊이(음수)와 속도 */
+  y: number;
+  v: number;
+  down: boolean;
+  heat: number;
+  /** 켜진 채로 두는 키(한/영) */
+  lit: boolean;
+  /** 예약된 물결 */
+  popAt: number;
+  popV: number;
+  /** 이 시각까지는 판 위에 떠 있다가 내려앉습니다(첫 등장). */
+  holdUntil: number;
+};
+
+/** 키에서 검색 칸으로 날아가는 글자 */
+type Flyer = { m: Mesh; from: Vector3; t: number; mirror: boolean };
 
 type Block = {
   spec: BlockSpec;
@@ -71,6 +107,8 @@ type Block = {
   popV: number;
   popX: number;
   popZ: number;
+  /** 찾지 못한 카드가 어두워진 정도 */
+  dim: number;
 };
 
 const COLORS = { card: 0xf3f3f5, dark: 0x3a3a42, light: 0xc9c9d1, accent: 0xff5a2c };
@@ -80,6 +118,13 @@ const LIFT = 0.62;
 const NUDGE = 0.14;
 const PUSH_RADIUS = 1.7;
 const TAP_SLOP = 8;
+const KEY_COLORS = { dark: 0x33333b, mod: 0x232329, accent: 0xff5a2c };
+const DIM = new Color(0x77777f);
+const KEY_H = 0.4;
+const KEY_DOWN = -0.2;
+const FLY = 0.42;
+const DEMO_WORD = 'vue';
+const LETTER = /^Key[A-Z]$/;
 
 export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): BlocksSceneHandle {
   const { mobile } = o;
@@ -131,13 +176,13 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   scene.add(board);
 
   const plan = blockLayout(o.cards, mobile);
-  const plate = new Mesh(
-    track(new RoundedBoxGeometry(plan.w, 0.3, plan.d, 3, 0.14)),
-    track(new MeshStandardMaterial({ color: 0x1d1d22, roughness: 0.85 })),
-  );
-  plate.position.y = -0.15;
-  plate.receiveShadow = !mobile;
-  board.add(plate);
+  const plateMat = track(new MeshStandardMaterial({ color: 0x1d1d22, roughness: 0.85 }));
+  plan.plates.forEach((q) => {
+    const plate = new Mesh(track(new RoundedBoxGeometry(q.w, 0.3, q.d, 3, 0.14)), plateMat);
+    plate.position.set(q.x, -0.15, q.z);
+    plate.receiveShadow = !mobile;
+    board.add(plate);
+  });
 
   /* ── 블록 윗면의 글자 */
   const px = mobile ? 130 : 200;
@@ -177,6 +222,37 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   /** 여섯 장의 제목 크기를 가장 작은 것에 맞춥니다. */
   const titleSize = Math.min(TITLE_SIZE, ...titles.map((t) => t?.size ?? TITLE_SIZE));
 
+  /** 검색 칸은 친 글자가 바뀔 때마다 다시 그립니다. */
+  let query = { text: '', count: -1 };
+  let searchCtx: CanvasRenderingContext2D | null = null;
+  let searchMap: CanvasTexture | null = null;
+  let searchSpec: BlockSpec | null = null;
+  function drawSearch() {
+    const x = searchCtx;
+    if (!x || !searchSpec) return;
+    const { width: W, height: Hh } = x.canvas;
+    const pad = 0.24 * px;
+    const on = query.text !== '';
+    x.clearRect(0, 0, W, Hh);
+    x.textBaseline = 'middle';
+    x.textAlign = 'left';
+    x.font = `600 ${0.36 * px}px ${family}`;
+    const tail = query.count < 0 ? '' : `${query.count}건`;
+    const room = W - pad * 3 - (tail ? x.measureText(tail).width : 0);
+    let text = on ? query.text : (searchSpec.label ?? '');
+    while (text.length > 1 && x.measureText(text).width > room) text = text.slice(1);
+    x.fillStyle = on ? '#ffffff' : '#b9b9c2';
+    x.fillText(text, pad, Hh / 2);
+    if (on) {
+      x.fillStyle = '#ff5a2c';
+      x.fillRect(pad + x.measureText(text).width + 0.06 * px, Hh * 0.26, 0.05 * px, Hh * 0.48);
+      x.textAlign = 'right';
+      x.fillStyle = '#d6d6dc';
+      x.fillText(tail, W - pad, Hh / 2);
+    }
+    if (searchMap) searchMap.needsUpdate = true;
+  }
+
   function labelMesh(s: BlockSpec, index: number) {
     const c = document.createElement('canvas');
     c.width = Math.round(s.w * px);
@@ -193,7 +269,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       } while (x.measureText(text).width > c.width - pad * 2 && fs > 8);
     };
     x.fillStyle = dark ? '#ececf0' : '#0f1115';
-    if (s.card === undefined) {
+    if (s.search) {
+      searchCtx = x;
+      searchSpec = s;
+      drawSearch();
+    } else if (s.card === undefined) {
       fit(s.label, 600, Math.min(0.32, s.d * 0.5));
       x.textBaseline = 'middle';
       x.textAlign = s.center ? 'center' : 'left';
@@ -210,6 +290,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     const map = track(new CanvasTexture(c));
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = 8;
+    if (s.search) searchMap = map;
     const m = new Mesh(
       track(new PlaneGeometry(s.w, s.d).rotateX(-Math.PI / 2)),
       track(
@@ -254,14 +335,128 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       popV: 0,
       popX: 0,
       popZ: 0,
+      dim: 0,
     };
     body.userData.b = b;
     meshes.push(body);
     return b;
   });
 
+  /* ── 키보드 — 크기가 같은 키는 형태를, 모든 키는 글자 그림 한 장(아틀라스)을 같이 씁니다. */
+  const CELL = mobile ? 96 : 128;
+  const COLS = 8;
+  const atlas = document.createElement('canvas');
+  atlas.width = CELL * COLS;
+  atlas.height = CELL * Math.ceil(plan.keys.length / COLS);
+  const ax = atlas.getContext('2d');
+  plan.keys.forEach((k, i) => {
+    if (!ax || !k.label) return;
+    const x0 = (i % COLS) * CELL;
+    const y0 = Math.floor(i / COLS) * CELL;
+    ax.textAlign = 'center';
+    ax.textBaseline = 'middle';
+    ax.fillStyle = k.tone === 'accent' ? '#0b0b0c' : k.tone === 'mod' ? '#b9b9c2' : '#ffffff';
+    if (k.sub) {
+      ax.font = `700 ${CELL * 0.42}px ${family}`;
+      ax.fillText(k.label, x0 + CELL * 0.34, y0 + CELL * 0.36);
+      ax.fillStyle = '#b9b9c2';
+      ax.font = `600 ${CELL * 0.32}px ${family}`;
+      ax.fillText(k.sub, x0 + CELL * 0.68, y0 + CELL * 0.68);
+    } else {
+      ax.font = `600 ${CELL * (k.label.length > 1 ? 0.3 : 0.42)}px ${family}`;
+      ax.fillText(k.label, x0 + CELL / 2, y0 + CELL / 2, CELL * 0.94);
+    }
+  });
+  const keyMap = track(new CanvasTexture(atlas));
+  keyMap.colorSpace = SRGBColorSpace;
+  keyMap.anisotropy = 4;
+  const keyLabelMat = track(
+    new MeshStandardMaterial({ map: keyMap, transparent: true, roughness: 0.8, depthWrite: false }),
+  );
+  const capGeo = new Map<string, RoundedBoxGeometry>();
+  /** 위로 갈수록 좁아지는 키캡 */
+  function capGeometry(w: number, d: number) {
+    const id = `${w.toFixed(3)}x${d.toFixed(3)}`;
+    const made = capGeo.get(id);
+    if (made) return made;
+    const geo = track(new RoundedBoxGeometry(w, KEY_H, d, 2, 0.07));
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) <= 0) continue;
+      pos.setX(i, pos.getX(i) * (1 - 0.13 / w));
+      pos.setZ(i, pos.getZ(i) * (1 - 0.16 / d));
+    }
+    capGeo.set(id, geo);
+    return geo;
+  }
+  function keyLabelGeometry(i: number, size: number) {
+    const geo = track(new PlaneGeometry(size, size).rotateX(-Math.PI / 2));
+    const uv = geo.attributes.uv;
+    const u0 = (i % COLS) / COLS;
+    const v1 = 1 - (Math.floor(i / COLS) * CELL) / atlas.height;
+    for (let n = 0; n < uv.count; n++) {
+      uv.setXY(n, u0 + uv.getX(n) / COLS, v1 - (1 - uv.getY(n)) * (CELL / atlas.height));
+    }
+    return geo;
+  }
+  const byCode = new Map<string, Key>();
+  const keys: Key[] = plan.keys.map((spec, i) => {
+    const g = new Group();
+    const mat = track(new MeshStandardMaterial({ color: KEY_COLORS[spec.tone], roughness: 0.55 }));
+    const body = new Mesh(capGeometry(spec.w, spec.d), mat);
+    body.position.y = KEY_H / 2;
+    body.castShadow = !mobile;
+    g.add(body);
+    if (spec.label) {
+      const m = new Mesh(keyLabelGeometry(i, Math.min(spec.w, spec.d) * 0.84), keyLabelMat);
+      m.position.y = KEY_H + 0.004;
+      m.raycast = () => undefined;
+      g.add(m);
+    }
+    board.add(g);
+    const k: Key = {
+      spec,
+      g,
+      mat,
+      base: mat.color.clone(),
+      y: 1.6,
+      v: 0,
+      down: false,
+      heat: 0,
+      lit: false,
+      popAt: 0,
+      popV: 0,
+      holdUntil: t0 + 120 + (spec.x / plan.w + 0.5) * 420 + (spec.z / plan.d) * 200,
+    };
+    body.userData.k = k;
+    meshes.push(body);
+    byCode.set(spec.code, k);
+    return k;
+  });
+
+  /* 키에서 검색 칸으로 날아가는 글자 — 여섯 개를 돌려 씁니다. */
+  const searchBlock = blocks.find((b) => b.spec.search) ?? null;
+  const flyers: Flyer[] = [];
+  function fly(k: Key) {
+    if (!searchBlock) return;
+    const i = keys.indexOf(k);
+    let f = flyers.find((x) => x.t >= FLY);
+    if (!f) {
+      if (flyers.length >= 6) return;
+      f = { m: new Mesh(undefined, keyLabelMat), from: new Vector3(), t: 0, mirror: false };
+      f.m.raycast = () => undefined;
+      board.add(f.m);
+      flyers.push(f);
+    }
+    f.m.geometry = (k.g.children[1] as Mesh | undefined)?.geometry ?? f.m.geometry;
+    f.from.set(k.spec.x, KEY_H, k.spec.z);
+    f.t = 0;
+    f.mirror = i % 2 === 0;
+    f.m.visible = true;
+  }
+
   /* ── 화면에 맞추기: 판의 여덟 꼭짓점이 정해 둔 넓이에 들어오는 거리를 찾습니다. */
-  const BASE_Y = mobile ? -0.2 : -0.36;
+  const BASE_Y = mobile ? -0.05 : -0.3;
   function layout() {
     const r = host.getBoundingClientRect();
     const W = Math.max(1, r.width);
@@ -270,8 +465,8 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     camera.clearViewOffset();
     camera.aspect = W / H;
     const side = W >= 1000;
-    const fitW = side ? 0.6 : 0.94;
-    const fitH = side ? 0.84 : 0.9;
+    const fitW = side ? 0.6 : mobile ? 0.98 : 0.94;
+    const fitH = side ? 0.78 : mobile ? 0.97 : 0.9;
     const el = MathUtils.degToRad(mobile ? 58 : 50);
     board.rotation.set(0, BASE_Y, 0);
     board.updateMatrixWorld();
@@ -334,7 +529,48 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     if (ok) board.worldToLocal(at);
     return !!ok;
   }
-  const hit = () => (ray.intersectObjects(meshes, false)[0]?.object.userData.b as Block) ?? null;
+  const hit = () => {
+    const data = ray.intersectObjects(meshes, false)[0]?.object.userData;
+    return { b: (data?.b as Block) ?? null, k: (data?.k as Key) ?? null };
+  };
+
+  let hoveredKey: Key | null = null;
+  /** 키 위를 지나가면 지나간 자리가 물결처럼 살짝 들립니다. */
+  function setHoveredKey(k: Key | null) {
+    if (k === hoveredKey) return;
+    hoveredKey = k;
+    if (k && !k.down) k.v += 1.5;
+    if (!hovered) cv.style.cursor = k ? 'pointer' : '';
+  }
+
+  function press(k: Key | undefined, on: boolean) {
+    if (!k || k.down === on) return;
+    k.down = on;
+    if (on) {
+      k.v -= 3;
+      k.heat = 1;
+      if (LETTER.test(k.spec.code)) fly(k);
+    }
+    kick();
+  }
+
+  const charOf = (k: Key) => {
+    const { code, label } = k.spec;
+    if (LETTER.test(code)) return hangul ? (k.spec.sub ?? '') : label.toLowerCase();
+    return { Space: ' ', Backspace: '\b', Enter: '\n', Escape: 'esc' }[code] ?? '';
+  };
+  let hangul = false;
+  function send(k: Key) {
+    // 한/영 키 — 한글이면 키가 켜진 채로 있고, 누르는 키마다 자모가 적힙니다.
+    if (k.spec.code === 'AltRight') {
+      hangul = !hangul;
+      k.lit = hangul;
+      kick();
+      return;
+    }
+    const ch = charOf(k);
+    if (ch) o.onKey?.(ch, k.spec.code);
+  }
 
   function setHovered(b: Block | null) {
     if (b === hovered) return;
@@ -377,6 +613,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       b.popX = ((b.spec.x - at.x) / (d || 1)) * b.popV * 0.7;
       b.popZ = ((b.spec.z - at.z) / (d || 1)) * b.popV * 0.7;
     });
+    keys.forEach((k) => {
+      const d = Math.hypot(k.spec.x - at.x, k.spec.z - at.z);
+      k.popAt = now + d * 42;
+      k.popV = power * 0.42 * Math.max(0.35, 1 - d / 13);
+    });
     kick();
   }
 
@@ -399,24 +640,70 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
     kick();
   }
 
-  /** 아직 아무것도 건드리지 않았으면, 누를 수 있는 이름 블록이 차례로 한 번 들썩입니다. */
+  /** 아직 아무것도 건드리지 않았으면, 한 번 스스로 쳐서 쓰는 법을 보여 줍니다. */
   let touched = false;
-  const invite = window.setTimeout(() => {
-    if (touched || !active || !inView || focused !== null) return;
-    const now = performance.now();
-    blocks.forEach((b) => {
-      if (b.spec.card === undefined) return;
-      b.popAt = now + b.spec.card * 85;
-      b.popV = 4;
-      b.popX = 0;
-      b.popZ = 0;
-    });
-    kick();
-  }, 2800);
+  let demoing = false;
+  const timers = new Set<number>();
+  const later = (ms: number, run: () => void) => {
+    const id = window.setTimeout(() => {
+      timers.delete(id);
+      run();
+    }, ms);
+    timers.add(id);
+  };
+  const tapKey = (code: string) => {
+    press(byCode.get(code), true);
+    later(110, () => press(byCode.get(code), false));
+  };
+  function stopDemo() {
+    touched = true;
+    if (!demoing) return;
+    demoing = false;
+    timers.forEach((id) => window.clearTimeout(id));
+    timers.clear();
+    keys.forEach((k) => press(k, false));
+    o.onDemo?.('');
+  }
+  const tryDemo = () => {
+    if (touched || query.text !== '') return;
+    // 휴대폰은 장면이 첫 화면 아래에 걸려 있어, 보일 때까지 기다립니다.
+    if (!active || !inView || focused !== null || document.hidden) {
+      later(900, tryDemo);
+      return;
+    }
+    demoing = true;
+    const chars = DEMO_WORD.split('');
+    chars.forEach((ch, i) =>
+      later(i * 210, () => {
+        tapKey(`Key${ch.toUpperCase()}`);
+        o.onDemo?.(DEMO_WORD.slice(0, i + 1));
+      }),
+    );
+    const clearAt = chars.length * 210 + 2600;
+    chars.forEach((_, i) =>
+      later(clearAt + i * 130, () => {
+        tapKey('Backspace');
+        const rest = DEMO_WORD.slice(0, chars.length - 1 - i);
+        o.onDemo?.(rest);
+        if (!rest) demoing = false;
+      }),
+    );
+  };
+  later(2200, tryDemo);
 
+  /** 손가락마다 누르고 있는 키 — 두 손가락으로 쳐도 빠뜨리지 않습니다. */
+  const fingers = new Map<number, { k: Key; x: number; y: number }>();
   const onMove = (e: PointerEvent) => {
     if (!active || !aim(e)) return;
-    touched = true;
+    // 휴대폰에서 키 위를 밀면 글을 넘기는 것이므로 누른 것을 무릅니다.
+    const finger = fingers.get(e.pointerId);
+    if (finger) {
+      if (Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > TAP_SLOP) {
+        press(finger.k, false);
+        fingers.delete(e.pointerId);
+      }
+      return;
+    }
     const now = performance.now();
     if (e.pointerType === 'mouse') {
       const r = cv.getBoundingClientRect();
@@ -433,7 +720,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       }
       down.moved = true;
     }
-    if (!held && e.pointerType === 'mouse') setHovered(hit());
+    if (!held && e.pointerType === 'mouse') {
+      const over = hit();
+      setHovered(over.b);
+      setHoveredKey(over.k);
+    }
     const dt = (now - prevT) / 1000;
     if (hasPrev && dt > 0 && dt < 0.12) push((at.x - prev.x) / dt, (at.z - prev.z) / dt);
     prev.copy(at);
@@ -443,10 +734,25 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   };
   const onDown = (e: PointerEvent) => {
     if (!active || e.button !== 0 || !aim(e)) return;
-    touched = true;
-    down = { x: e.clientX, y: e.clientY, b: hit(), moved: false };
+    stopDemo();
+    const { b, k } = hit();
+    if (k) {
+      press(k, true);
+      fingers.set(e.pointerId, { k, x: e.clientX, y: e.clientY });
+      return;
+    }
+    down = { x: e.clientX, y: e.clientY, b, moved: false };
   };
   const onUp = (e: PointerEvent) => {
+    const finger = fingers.get(e.pointerId);
+    if (finger) {
+      fingers.delete(e.pointerId);
+      // 아주 짧게 두드려도 눌린 모습이 보이게 조금 늦게 뗍니다.
+      later(70, () => press(finger.k, false));
+      if (e.pointerType !== 'mouse') navigator.vibrate?.(8);
+      send(finger.k);
+      return;
+    }
     const d = down;
     down = null;
     if (held) {
@@ -463,7 +769,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       o.onPick?.(d.b.spec.card);
     } else burst(d.b ? 10 : 14);
   };
-  const onLeave = () => {
+  const onLeave = (e: PointerEvent) => {
+    const finger = fingers.get(e.pointerId);
+    if (finger) press(finger.k, false);
+    fingers.delete(e.pointerId);
+    setHoveredKey(null);
     down = null;
     held = null;
     hasPrev = false;
@@ -500,8 +810,11 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       }
       const grabbed = held?.b === b;
       const isCard = b.spec.card !== undefined;
-      const up = grabbed || hovered === b || (focused !== null && b.spec.card === focused);
-      const goalY = !up ? 0 : grabbed ? 1.1 : isCard ? LIFT : NUDGE;
+      const found = isCard && !!matches?.includes(b.spec.card as number);
+      const up = grabbed || hovered === b || (focused !== null && b.spec.card === focused) || found;
+      // 찾은 카드는 앞줄로 나오듯 조금만 솟아 위의 검색 칸을 가리지 않습니다.
+      const only = found && hovered !== b && b.spec.card !== focused;
+      const goalY = !up ? 0 : grabbed ? 1.1 : only ? 0.32 : isCard ? LIFT : NUDGE;
       const tx = grabbed && held ? MathUtils.clamp(at.x + held.dx, -9, 9) : 0;
       const tz = grabbed && held ? MathUtils.clamp(at.z + held.dz, -7, 7) : 0;
       const k = grabbed ? 260 : 88;
@@ -525,21 +838,69 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       const heat = up && isCard ? 1 : 0;
       b.heat += (heat - b.heat) * Math.min(1, dt * 14);
       if (Math.abs(heat - b.heat) < 0.004) b.heat = heat;
-      b.mat.color.copy(b.base).lerp(ACCENT, b.heat);
+      const dim = isCard && matches && !found && !up ? 1 : 0;
+      b.dim += (dim - b.dim) * Math.min(1, dt * 12);
+      if (Math.abs(dim - b.dim) < 0.004) b.dim = dim;
+      b.mat.color.copy(b.base).lerp(DIM, b.dim).lerp(ACCENT, b.heat);
 
       const still =
         b.v.lengthSq() < 4e-4 &&
         Math.abs(b.p.x - tx) + Math.abs(b.p.y - goalY) + Math.abs(b.p.z - tz) < 6e-3 &&
         Math.abs(b.rx) + Math.abs(b.rz) + Math.abs(b.wx) + Math.abs(b.wz) < 6e-3 &&
-        b.heat === heat;
+        b.heat === heat &&
+        b.dim === dim;
       if (!still) busy = true;
       place(b);
+    });
+    keys.forEach((k) => {
+      if (k.holdUntil) {
+        busy = true;
+        if (now < k.holdUntil) return;
+        k.holdUntil = 0;
+      }
+      if (k.popAt) {
+        busy = true;
+        if (now >= k.popAt) {
+          k.popAt = 0;
+          k.v += k.popV;
+        }
+      }
+      const goal = k.down ? KEY_DOWN : 0;
+      k.v += (620 * (goal - k.y) - 25 * k.v) * dt;
+      k.y = Math.max(KEY_DOWN * 1.3, k.y + k.v * dt);
+      if (k.heat > 0) k.heat = k.down ? 1 : Math.max(0, k.heat - dt * 2.6);
+      if (k.heat > 0 || Math.abs(goal - k.y) > 2e-3 || Math.abs(k.v) > 2e-2) busy = true;
+      placeKey(k);
+    });
+    flyers.forEach((f) => {
+      if (f.t >= FLY || !searchBlock) return;
+      busy = true;
+      f.t += dt;
+      const p = Math.min(1, f.t / FLY);
+      const ease = 1 - (1 - p) * (1 - p);
+      const to = searchBlock.spec;
+      f.m.position.set(
+        f.from.x + (to.x - to.w * 0.3 - f.from.x) * ease,
+        f.from.y + 0.4 + Math.sin(p * Math.PI) * 2.4,
+        f.from.z + (to.z - f.from.z) * ease,
+      );
+      f.m.scale.setScalar(1.9 - p * 0.9);
+      f.m.rotation.set(0, 0, Math.sin(p * Math.PI) * (f.mirror ? 0.5 : -0.5));
+      if (p >= 1) {
+        f.m.visible = false;
+        searchBlock.v.y += 1.3;
+      }
     });
     tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 4);
     tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 4);
     if (Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 2e-3) busy = true;
     board.rotation.set(tilt.x * 0.09, BASE_Y + tilt.y * 0.14, 0);
     return busy;
+  }
+  function placeKey(k: Key) {
+    k.g.position.set(k.spec.x, k.y, k.spec.z);
+    k.g.visible = !k.holdUntil;
+    k.mat.color.copy(k.base).lerp(ACCENT, Math.max(k.heat, k.lit ? 0.8 : 0));
   }
   function place(b: Block) {
     b.g.position.set(b.spec.x + b.p.x, b.p.y, b.spec.z + b.p.z);
@@ -556,6 +917,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
   /** 서랍이 막 닫혔는지 — 다음에 블록이 내려앉을 때 한 번 씁니다. */
   let landing = false;
   let inView = true;
+  let matches: number[] | null = null;
   const render = () => renderer.render(scene, camera);
   const canRun = () => inView && !document.hidden;
   function frame(now: number) {
@@ -603,6 +965,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
 
   layout();
   blocks.forEach(place);
+  keys.forEach(placeKey);
   render();
   o.onReady?.();
   kick();
@@ -620,8 +983,26 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
         tilt.tx = 0;
         tilt.ty = 0;
         setHovered(null);
+        setHoveredKey(null);
+        fingers.clear();
+        stopDemo();
+        keys.forEach((k) => press(k, false));
       }
       kick();
+    },
+    setQuery(text, found) {
+      matches = found;
+      query = { text, count: found ? found.length : -1 };
+      drawSearch();
+      kick();
+    },
+    pressKey(code, on) {
+      if (on) stopDemo();
+      press(byCode.get(code), on);
+    },
+    stopDemo,
+    releaseKeys() {
+      keys.forEach((k) => press(k, false));
     },
     setFocus(card) {
       if (card === focused) return;
@@ -631,7 +1012,7 @@ export function createBlocksScene(host: HTMLElement, o: BlocksSceneOptions): Blo
       kick();
     },
     dispose() {
-      window.clearTimeout(invite);
+      timers.forEach((id) => window.clearTimeout(id));
       pause();
       ro.disconnect();
       io.disconnect();

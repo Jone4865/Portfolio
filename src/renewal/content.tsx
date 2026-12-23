@@ -72,4 +72,13 @@ export function splitExperience(line: string): [string, string | null] {
   return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
 }
 
+/** 기술란에 그 이름이 적힌 프로젝트 — 지금 목록과 이전 목록을 따로 돌려줍니다. */
+export function projectsUsing(tech: string) {
+  const uses = (p: Project) => p.stack.some((s) => s.name === tech);
+  return {
+    main: workItems.filter((w) => uses(w.project)),
+    earlier: earlierProjects.filter(uses),
+  };
+}
+
 export { aiWorkflow, earlierProjects, experienceGroups, profile, projects, techGroups };

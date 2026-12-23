@@ -12,6 +12,7 @@ import {
   navLinks,
   profile,
   SECTION,
+  projectsUsing,
   techGroups,
   updatedAt,
 } from '../content';
@@ -81,6 +82,8 @@ const MAIN_STACK_COUNT = 3;
 
 /** 이전 프로젝트와 기술 스택 — 양 끝에 이름과 값이 놓이는 줄 목록 */
 export function Lists() {
+  const [tech, setTech] = useState<string | null>(null);
+  const used = tech ? projectsUsing(tech) : null;
   return (
     <Field data-tone="paper2" aria-labelledby="earlier-title">
       <Frame>
@@ -90,7 +93,12 @@ export function Lists() {
           </Head>
           <ul className="rows">
             {earlierProjects.map((p, i) => (
-              <li key={`${p.title}-${p.date}`} data-reveal style={delay(Math.min(i, 4))}>
+              <li
+                key={`${p.title}-${p.date}`}
+                data-on={used?.earlier.includes(p) ? 'true' : undefined}
+                data-reveal
+                style={delay(Math.min(i, 4))}
+              >
                 <span className="name">{p.title}</span>
                 <span className="value">{p.date}</span>
                 <span className="sub">
@@ -122,7 +130,24 @@ export function Lists() {
           <Head as="h2" id="stack-title" className="second" data-reveal>
             기술 스택
           </Head>
-          <div className="stacks" aria-labelledby="stack-title">
+          <div className="stacks" role="group" aria-labelledby="stack-title">
+            <p className="used" role="status">
+              {used ? (
+                <>
+                  <b>{tech}</b>
+                  {used.main.map((w) => (
+                    <TextLink key={w.id} href={`#${w.anchor}`}>
+                      {w.project.title}
+                    </TextLink>
+                  ))}
+                  {used.earlier.map((p) => (
+                    <span key={p.title}>{p.title}</span>
+                  ))}
+                </>
+              ) : (
+                '키로 된 기술을 누르면 그 기술을 쓴 프로젝트가 나옵니다.'
+              )}
+            </p>
             {[
               { title: '주로 쓰는 기술', groups: techGroups },
               { title: '써 본 기술', groups: experienceGroups },
@@ -134,12 +159,28 @@ export function Lists() {
                     <div key={g.label}>
                       <dt>{g.label}</dt>
                       <dd>
-                        {g.items.map((t) => (
-                          <span key={t.name}>
-                            <i aria-hidden>{t.icon}</i>
-                            {t.name}
-                          </span>
-                        ))}
+                        {g.items.map((t) => {
+                          const face = (
+                            <>
+                              <i aria-hidden>{t.icon}</i>
+                              {t.name}
+                            </>
+                          );
+                          const { main, earlier } = projectsUsing(t.name);
+                          // 프로젝트 기술란에 없는 이름은 눌러도 나올 것이 없어 글로만 둡니다.
+                          if (!main.length && !earlier.length)
+                            return <span key={t.name}>{face}</span>;
+                          return (
+                            <button
+                              key={t.name}
+                              type="button"
+                              aria-pressed={tech === t.name}
+                              onClick={() => setTech(tech === t.name ? null : t.name)}
+                            >
+                              {face}
+                            </button>
+                          );
+                        })}
                       </dd>
                     </div>
                   ))}
@@ -193,10 +234,6 @@ export function Contact() {
                 <Icon name="mail" />
                 {profile.email}
               </TextLink>
-              <button type="button" className="copy" onClick={copyEmail}>
-                <Icon name={copied ? 'check' : 'copy'} size={14} />
-                <span aria-live="polite">{copied ? '복사했습니다' : '복사'}</span>
-              </button>
             </p>
             <p>
               <TextLink href={profile.phoneTel}>
@@ -204,6 +241,20 @@ export function Contact() {
                 {profile.phone}
               </TextLink>
             </p>
+            <div className="caps">
+              <a className="hot" href={`mailto:${profile.email}`}>
+                <Icon name="mail" />
+                메일 쓰기
+              </a>
+              <a href={profile.phoneTel}>
+                <Icon name="phone" />
+                전화 걸기
+              </a>
+              <button type="button" onClick={copyEmail}>
+                <Icon name={copied ? 'check' : 'copy'} />
+                <span aria-live="polite">{copied ? '복사했습니다' : '메일 주소 복사'}</span>
+              </button>
+            </div>
             <p className="where">{profile.birthAndAddress}</p>
           </div>
         </ContactGrid>

@@ -21,6 +21,8 @@ const PATHS = {
   prev: <path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" />,
   next: <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />,
   layers: <path d="m8 2 6 3-6 3-6-3 6-3ZM2.5 8.5 8 11l5.5-2.5M2.5 11.5 8 14l5.5-2.5" />,
+  minus: <path d="M3 8h10" />,
+  plus: <path d="M3 8h10M8 3v10" />,
   mail: (
     <>
       <rect x="2" y="3.5" width="12" height="9" rx="1.5" />

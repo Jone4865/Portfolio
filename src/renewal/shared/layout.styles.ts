@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
 /** 색 면 하나 — data-tone 으로 바탕과 글자색이 정해집니다(renewalRoot.styles). */
 export const Field = styled.section`
@@ -79,6 +79,45 @@ export const Button = styled.a`
 
   &[data-kind='quiet']:hover {
     background: var(--bg-step2);
+  }
+`;
+
+/** 첫 화면 키보드와 같은 키캡 — 누르면 옆면 높이만큼 내려갑니다. */
+export const keycap = css`
+  --side: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 var(--side);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--key, var(--bg-step));
+  color: var(--key-ink, var(--fg));
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  /* 흐림 없는 한 겹 — 그림자가 아니라 키의 옆면입니다. */
+  box-shadow: 0 var(--side) 0 var(--key-side, var(--bg-step2));
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out,
+    background-color 0.18s ease;
+
+  &:active {
+    transform: translateY(var(--side));
+    box-shadow: 0 0 0 var(--key-side, var(--bg-step2));
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:active) {
+      transform: translateY(1px);
+      box-shadow: 0 calc(var(--side) - 1px) 0 var(--key-side, var(--bg-step2));
+    }
   }
 `;
 

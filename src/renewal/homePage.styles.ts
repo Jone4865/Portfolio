@@ -145,7 +145,8 @@ export const Playground = styled.section`
   }
 
   .hud a,
-  .hud button {
+  .hud button,
+  .hud .find {
     pointer-events: auto;
   }
 
@@ -163,9 +164,16 @@ export const Playground = styled.section`
     letter-spacing: -0.04em;
   }
 
-  h1 span {
+  h1 > span {
     display: block;
     white-space: nowrap;
+  }
+
+  /* 첫 입력 뒤 글자마다 나눈 조각 */
+  h1 i {
+    display: inline-block;
+    font-style: normal;
+    white-space: pre;
   }
 
   .intro p {
@@ -217,6 +225,59 @@ export const Playground = styled.section`
     margin-right: 6px;
     color: var(--fg);
     font-weight: 600;
+  }
+
+  .find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 300px);
+    margin-top: 6px;
+    padding-left: 14px;
+    border-radius: var(--radius);
+    background: var(--bg-step);
+    color: var(--fg-soft);
+    cursor: text;
+  }
+
+  .find:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .find input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 14px 0 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .find input:focus {
+    outline: none;
+  }
+
+  .find input::placeholder {
+    color: var(--fg-soft);
+    opacity: 1;
+  }
+
+  .say {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dock button[data-dim] {
+    color: var(--fg-soft);
   }
 
   .dock ul {
@@ -301,7 +362,7 @@ export const StageBox = styled.div`
     align-items: center;
     justify-items: end;
     padding-inline: var(--gutter);
-    padding-bottom: 72px;
+    padding-bottom: 132px;
   }
 
   @media (max-width: 999px) {
@@ -336,8 +397,6 @@ export const Fallback = styled.div`
   position: relative;
   width: min(100%, 720px);
   container-type: inline-size;
-  border-radius: 8px;
-  background: #1d1d22;
 
   @media (min-width: 1000px) {
     width: min(56%, 820px);
@@ -388,6 +447,43 @@ export const Fallback = styled.div`
     font-size: 1.25em;
     font-weight: 700;
     white-space: normal;
+  }
+
+  > div[data-plate] {
+    border-radius: 8px;
+    background: #1d1d22;
+  }
+
+  > div[data-key] {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0;
+    background: #33333b;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  > div[data-key] span {
+    color: #b9b9c2;
+    font-size: 0.8em;
+  }
+
+  > div[data-key='mod'] {
+    background: #26262c;
+    color: #b9b9c2;
+  }
+
+  > div[data-key='accent'],
+  > div[data-key][data-on],
+  > div[data-key]:active {
+    background: var(--accent);
+    color: #0b0b0c;
+  }
+
+  > div[data-card][data-dim] {
+    background: #8a8a92;
   }
 
   > div[data-card][data-on],

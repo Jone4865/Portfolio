@@ -13,8 +13,8 @@ function Row({ item }: { item: WorkItem }) {
   const [exp, setExp] = useState<number | null>(null);
   return (
     <li id={item.anchor}>
-      <div className="pic" data-reveal>
-        <ProjectScreen item={item} open={exp !== null} activeExp={exp} onPickExp={setExp} />
+      <div className="pic">
+        <ProjectScreen item={item} assemble open={exp !== null} activeExp={exp} />
       </div>
       <div data-reveal style={delay(1)}>
         <ProjectDetail item={item} activeExp={exp} onPickExp={setExp} />
@@ -32,7 +32,8 @@ export default function WorkList() {
           프로젝트
         </Head>
         <Lead data-reveal style={{ ...delay(1), marginTop: 24 }}>
-          주요 프로젝트 {workItems.length}건입니다. {screenNote}
+          주요 프로젝트 {workItems.length}건입니다. 화면 속 단추와 입력 칸은 직접 눌러 볼 수
+          있습니다. {screenNote}
         </Lead>
         <Rows>
           {workItems.map((w) => (

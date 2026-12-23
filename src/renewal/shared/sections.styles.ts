@@ -1,5 +1,7 @@
 import styled from 'styled-components';
 
+import { keycap } from './layout.styles';
+
 const GRID = `
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -190,7 +192,8 @@ export const ListGrid = styled.div`
   .set dd {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 14px;
+    align-items: center;
+    gap: 8px 10px;
     font-size: 0.9375rem;
     font-weight: 500;
   }
@@ -200,6 +203,55 @@ export const ListGrid = styled.div`
     align-items: center;
     gap: 6px;
     white-space: nowrap;
+  }
+
+  .set dd button {
+    ${keycap}
+    font-size: 0.9375rem;
+  }
+
+  /* 고른 키는 눌린 채로 있습니다. */
+  .set dd button[aria-pressed='true'] {
+    --key: var(--accent);
+    --key-ink: var(--accent-ink);
+    transform: translateY(var(--side));
+    box-shadow: none;
+  }
+
+  .set dd button[aria-pressed='true'] i {
+    color: inherit;
+  }
+
+  /* 키가 길게 이어지므로 결과는 화면 위에 붙여 둡니다. */
+  .used {
+    position: sticky;
+    top: 64px;
+    z-index: 1;
+    grid-column: 1 / -1;
+    padding-block: 6px;
+    background: var(--bg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 18px;
+    min-height: 44px;
+    font-size: var(--fs-body);
+    line-height: 44px;
+  }
+
+  .used b {
+    font-weight: 600;
+  }
+
+  .used span {
+    color: var(--fg-soft);
+  }
+
+  .rows li[data-on] .name {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
   }
 
   .set dd i {
@@ -273,28 +325,26 @@ export const ContactGrid = styled.div`
     font-variant-numeric: tabular-nums;
   }
 
-  .copy {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--bg-step);
-    font-size: var(--fs-small);
-    cursor: pointer;
-    transition:
-      background-color 0.18s ease,
-      transform 0.18s var(--ease);
+  .reach .caps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    font-size: 1rem;
   }
 
-  .copy:hover {
-    background: var(--bg-step2);
+  .caps a,
+  .caps button {
+    ${keycap}
+    --side: 6px;
+    min-height: 52px;
+    padding-inline: 18px;
   }
 
-  .copy:active {
-    transform: scale(0.96);
+  .caps .hot {
+    --key: var(--accent);
+    --key-ink: var(--accent-ink);
+    --key-side: #a83310;
   }
 
   .reach .where {
