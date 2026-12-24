@@ -15,6 +15,38 @@ type ProjectDrawerProps = {
 
 const CLOSE_MS = 200;
 const FOLD_MS = 460;
+const FOCUSABLE =
+  'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
+/** 서랍 안에서 Tab 으로 닿는 요소(숨겨지거나 막힌 것은 뺍니다). */
+function tabStops(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (node) =>
+      !(node as HTMLButtonElement).disabled &&
+      node.tabIndex >= 0 &&
+      !node.closest('[inert]') &&
+      node.getClientRects().length > 0 &&
+      getComputedStyle(node).visibility !== 'hidden',
+  );
+}
+
+/** 서랍에서 문서 맨 위까지 올라가며 서랍 길이 아닌 형제를 모두 inert 로 만듭니다. 되돌릴 목록을 돌려줍니다. */
+function blockOutside(dialog: HTMLElement): HTMLElement[] {
+  const blocked: HTMLElement[] = [];
+  let node: HTMLElement | null = dialog;
+  while (node?.parentElement) {
+    const parent: HTMLElement = node.parentElement;
+    for (const sibling of Array.from(parent.children)) {
+      if (sibling === node || !(sibling instanceof HTMLElement)) continue;
+      if (sibling.hasAttribute('inert') || ['SCRIPT', 'STYLE'].includes(sibling.tagName)) continue;
+      sibling.setAttribute('inert', '');
+      blocked.push(sibling);
+    }
+    node = parent === document.body ? null : parent;
+  }
+  return blocked;
+}
+
 const reduced = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,6 +58,7 @@ const reduced = () =>
 export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const [exp, setExp] = useState<number | null>(null);
   const [unfolded, setUnfolded] = useState(false);
   /** 넘긴 방향 — 처음 열 때는 0 */
@@ -61,17 +94,30 @@ export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
       };
     }
     if (!el.open) {
+      // 닫을 때 초점을 돌려줄 곳 — 서랍을 연 단추입니다.
+      const from = document.activeElement;
+      opener.current = from instanceof HTMLElement && from !== document.body ? from : null;
       el.showModal();
       // 닫기 단추 대신 제목에 초점을 둡니다(마우스로 열어도 단추에 테두리가 생기지 않게).
       titleRef.current?.focus({ preventScroll: true });
     }
+    // 서랍 밖은 눌러지지도 읽히지도 않게 합니다.
+    const blocked = blockOutside(el);
     const { style } = document.documentElement;
     const before = style.overflow;
     style.overflow = 'hidden';
     return () => {
+      blocked.forEach((node) => node.removeAttribute('inert'));
       style.overflow = before;
     };
   }, [open]);
+
+  /** 서랍이 닫힌 뒤에 초점을 연 단추로 돌려줍니다. */
+  const giveBack = useCallback(() => {
+    const back = opener.current;
+    opener.current = null;
+    if (back?.isConnected) back.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     setExp(null);
@@ -103,6 +149,24 @@ export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e: KeyboardEvent) => {
+      // Tab · Shift+Tab 은 서랍 안에서만 돕니다.
+      if (e.key === 'Tab' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const el = ref.current;
+        if (!el) return;
+        const stops = tabStops(el);
+        if (stops.length === 0) return;
+        const first = stops[0];
+        const last = stops[stops.length - 1];
+        const now = document.activeElement;
+        const inside = now instanceof HTMLElement && el.contains(now) && now !== el;
+        const lost =
+          !inside || (e.shiftKey ? now === first || now === titleRef.current : now === last);
+        if (lost) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+        return;
+      }
       // 명령 팔레트(⌘K)는 dialog 아래에 깔리므로 서랍을 먼저 닫습니다.
       if ((e.metaKey || e.ctrlKey) && e.code === 'KeyK') close();
       else if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -130,6 +194,7 @@ export default function ProjectDrawer({ index, onChange }: ProjectDrawerProps) {
       }}
       onClose={() => {
         if (index !== null) close();
+        giveBack();
       }}
       onClick={(e) => {
         if (e.target === ref.current) close();
