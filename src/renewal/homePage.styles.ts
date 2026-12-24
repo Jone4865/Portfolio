@@ -216,9 +216,21 @@ export const Playground = styled.section`
     text-align: right;
   }
 
+  /* 안내 글이 바뀌어도 높이가 같도록, 보이지 않는 다른 글들을 같은 칸에 겹쳐 둡니다. */
   .preview {
+    display: grid;
     color: var(--fg-soft);
     font-size: 0.9375rem;
+  }
+
+  .preview > span {
+    grid-area: 1 / 1;
+  }
+
+  .preview .spare {
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
   }
 
   .preview b {

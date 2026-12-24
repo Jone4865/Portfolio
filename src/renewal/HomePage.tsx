@@ -15,6 +15,7 @@ import { useKeySearch } from './useKeySearch';
 
 import BlocksStage from './stage/BlocksStage';
 import { HudBar, Playground } from './homePage.styles';
+import PreviewLine from './shared/PreviewLine';
 import ProjectDrawer from './shared/ProjectDrawer';
 
 /** 첫 페이지 — 3D 블록 첫 화면 + 스크롤해도 따라오는 이름 · 연락처 + 평범한 목록 */
@@ -41,6 +42,24 @@ export default function HomePage({ onOpenPalette }: PageProps) {
   const answer =
     keys.found &&
     (first ? `${keys.found.length}건, ${enter} ${first} 열기` : '맞는 프로젝트가 없습니다.');
+
+  /** 안내 줄에 들어올 수 있는 모든 글 — 높이를 가장 긴 글에 맞춰 두려고 겹쳐 놓습니다. */
+  const spare = useMemo(
+    () => [
+      '이름, 기술, 초성으로 프로젝트를 찾습니다.',
+      touch
+        ? '키를 눌러 보십시오. 이름, 기술, 초성으로 프로젝트를 찾습니다.'
+        : '키보드를 쳐 보십시오. 이름, 기술, 초성으로 프로젝트를 찾습니다.',
+      '맞는 프로젝트가 없습니다.',
+      ...workItems.flatMap((w) => [
+        <>
+          <b>{w.project.title}</b> {w.project.subTitle}
+        </>,
+        `${workItems.length}건, ${enter} ${w.project.title} 열기`,
+      ]),
+    ],
+    [touch, enter],
+  );
 
   useLayoutEffect(removeFirstPaint, []);
 
@@ -110,7 +129,7 @@ export default function HomePage({ onOpenPalette }: PageProps) {
           </div>
 
           <div className="dock">
-            <p className="preview">
+            <PreviewLine spare={spare}>
               {shownItem ? (
                 <>
                   <b>{shownItem.title}</b> {shownItem.subTitle}
@@ -124,7 +143,7 @@ export default function HomePage({ onOpenPalette }: PageProps) {
               ) : (
                 '키보드를 쳐 보십시오. 이름, 기술, 초성으로 프로젝트를 찾습니다.'
               )}
-            </p>
+            </PreviewLine>
             <label className="find">
               <Icon name="search" />
               <input
