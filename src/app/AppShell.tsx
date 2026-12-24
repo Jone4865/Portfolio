@@ -1,31 +1,27 @@
-import { MotionConfig } from 'motion/react';
-import { useLocation, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
 
 import SkipLink from 'component/ui/skipLink';
-import Sider from 'component/sider/sider';
 import { CustomThemeProvider } from 'contexts';
-import NotFoundPage from 'page/404';
-import PageIndex from 'page';
-import PageCommonComponent from 'page/pageCommonComponent';
+import RenewalRoot from 'renewal/RenewalRoot';
 import { GlobalStyle } from 'styled/globalStyles';
 
-export default function AppShell() {
-  const location = useLocation();
-  const is404Page = location.pathname !== '/' && location.pathname !== '/test';
+// 시험 페이지(/test)와 404 의 코드(움직임 라이브러리 포함)는 첫 페이지를 여는 사람에게 내려보내지 않습니다.
+const TestPage = lazy(() => import('page/TestPage'));
+const NotFoundPage = lazy(() => import('page/404'));
 
+export default function AppShell() {
   return (
     <CustomThemeProvider>
-      {/* 움직임 줄이기 설정이면 Motion 의 transform 움직임(누름 · 올림 반응)을 끕니다. */}
-      <MotionConfig reducedMotion="user">
-        <GlobalStyle />
-        <SkipLink />
-        {!is404Page && <Sider />}
+      <GlobalStyle />
+      <SkipLink />
+      <Suspense fallback={null}>
         <Routes>
-          <Route path="/" element={<PageIndex />} />
-          <Route path="/test" element={<PageCommonComponent />} />
+          <Route path="/" element={<RenewalRoot />} />
+          <Route path="/test" element={<TestPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-      </MotionConfig>
+      </Suspense>
     </CustomThemeProvider>
   );
 }

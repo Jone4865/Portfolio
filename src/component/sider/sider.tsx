@@ -4,7 +4,7 @@ import { stagger, useReducedMotion } from 'motion/react';
 import { FaEnvelope, FaFeather, FaGraduationCap, FaHeartbeat, FaPhoneAlt } from 'react-icons/fa';
 import { MdOutlineLightMode, MdOutlineNightlightRound } from 'react-icons/md';
 
-import profileImage from 'assets/image/profile.png';
+import profileImage from 'assets/image/profile.webp';
 import { siderMeritIcons } from 'constants/siderMerits';
 import { profile } from 'data/profile';
 import { experienceGroups, techGroups } from 'data/siderTech';

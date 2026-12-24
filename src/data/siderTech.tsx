@@ -43,20 +43,19 @@ export type TechGroup = {
 
 export const techGroups: TechGroup[] = [
   {
-    label: 'Language',
+    label: '언어',
     items: [{ name: 'TypeScript', icon: <SiTypescript /> }],
   },
   {
-    label: 'Framework',
+    label: '프레임워크',
     items: [
       { name: 'React', icon: <FaReact /> },
       { name: 'Next.js', icon: <SiNextdotjs /> },
-      { name: 'Vue 3', icon: <SiVuedotjs /> },
       { name: 'Vite', icon: <SiVite /> },
     ],
   },
   {
-    label: 'Data / State',
+    label: '데이터·상태 관리',
     items: [
       { name: 'React Query', icon: <SiReactquery /> },
       { name: 'Apollo GraphQL', icon: <SiApollographql /> },
@@ -66,22 +65,28 @@ export const techGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'Styling / UI',
+    label: '스타일·UI',
     items: [
       { name: 'styled-components', icon: <SiStyledcomponents /> },
-      { name: 'Sass / SCSS', icon: <SiSass /> },
+      { name: 'Sass(SCSS)', icon: <SiSass /> },
       { name: 'Tailwind CSS', icon: <SiTailwindcss /> },
       { name: 'Ant Design', icon: <SiAntdesign /> },
       { name: 'MUI', icon: <SiMui /> },
-      { name: 'Naive UI', icon: <SiVuedotjs /> },
-      { name: 'Toast UI Editor', icon: <FaEdit /> },
+      { name: 'TOAST UI Editor', icon: <FaEdit /> },
     ],
   },
 ];
 
 export const experienceGroups: TechGroup[] = [
   {
-    label: 'Realtime / Cloud',
+    label: 'Vue (실무)',
+    items: [
+      { name: 'Vue 3', icon: <SiVuedotjs /> },
+      { name: 'Naive UI', icon: <SiVuedotjs /> },
+    ],
+  },
+  {
+    label: '실시간·클라우드',
     items: [
       { name: 'Socket.IO', icon: <SiSocketdotio /> },
       { name: 'AWS', icon: <FaAws /> },
@@ -90,23 +95,14 @@ export const experienceGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'Mobile',
-    items: [
-      { name: 'React Native', icon: <TbBrandReactNative /> },
-      { name: 'Flutter', icon: <SiFlutter /> },
-      { name: 'Xcode', icon: <SiXcode /> },
-      { name: 'Android Studio', icon: <SiAndroidstudio /> },
-    ],
-  },
-  {
-    label: 'State / Docs',
+    label: '상태 관리·문서화',
     items: [
       { name: 'Redux Toolkit', icon: <TbBrandRedux /> },
       { name: 'Storybook', icon: <SiStorybook /> },
     ],
   },
   {
-    label: 'Tools',
+    label: '도구',
     items: [
       { name: 'Visual Studio', icon: <SiVisualstudio /> },
       { name: 'GitHub', icon: <FaGithub /> },
@@ -116,12 +112,16 @@ export const experienceGroups: TechGroup[] = [
     ],
   },
   {
-    label: 'Backend',
+    label: '협업·사용 경험',
     items: [
+      { name: 'React Native', icon: <TbBrandReactNative /> },
+      { name: 'Flutter', icon: <SiFlutter /> },
       { name: 'NestJS', icon: <SiNestjs /> },
       { name: 'PostgreSQL', icon: <SiPostgresql /> },
       { name: 'MySQL', icon: <SiMysql /> },
       { name: 'Redis', icon: <SiRedis /> },
+      { name: 'Xcode', icon: <SiXcode /> },
+      { name: 'Android Studio', icon: <SiAndroidstudio /> },
     ],
   },
 ];

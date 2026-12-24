@@ -6,132 +6,55 @@
 App.tsx
 └── BrowserRouter
     └── AppShell
-        ├── CustomThemeProvider (ThemeContext + styled-components ThemeProvider)
-        ├── GlobalStyle
-        ├── BodyBackground → BodyScene (조건부 3D)
-        ├── Sider (404 제외)
-        ├── Routes
-        │   ├── /        → PageIndex
-        │   ├── /test    → PageCommonComponent
-        │   └── *        → NotFoundPage
-        └── Vercel Analytics
+        ├── /        → RenewalRoot (본 묶음)
+        ├── /test    → UI 컴포넌트 데모 (lazy)
+        └── *        → 404 (lazy)
 ```
 
-`AppShell.tsx`가 라우트별 레이아웃 분기를 담당합니다. `/`와 `/test`만 사이드바·3D 배경을 표시하고, 그 외 경로는 404 전용 레이아웃입니다.
-
-## 메인 페이지 섹션 모델
-
-`page/index.tsx`가 단일 긴 스크롤 컨테이너를 렌더합니다.
-
-### 섹션 인덱스
+## 첫 페이지 (`src/renewal`)
 
 ```
-activeSection:
-  0           → HomeHeroCard (히어로)
-  1           → IntroSection
-  2           → SkillInsight
-  3 … 2+N     → ProjectCard (projects[N-3])
+RenewalRoot            전역 스타일, 등장 움직임, 주소의 #자리, 명령 팔레트(⌘K)
+└── HomePage
+    ├── HudBar         이름 · 섹션 · 메일 · 전화 · 찾기
+    ├── Playground     제목(WaveTitle) + 3D 무대(BlocksStage) + 찾기 칸 + 프로젝트 이름
+    ├── ProjectDrawer  고른 프로젝트 서랍(<dialog>)
+    ├── WorkList       프로젝트 여섯(ProjectScreen + ProjectDetail)
+    ├── AiWorkflow     일하는 방식과 작업 패널(WorkPanel)
+    ├── About · Lists  소개, 이전 프로젝트, 기술 스택
+    └── Contact
 ```
 
-- `SECTION_BASE = 3` (`constants/layout.ts`)
-- `projects.length = 14` (`data/projects.tsx`)
-- 최대 섹션: `2 + projectCount` (= 16)
+내용은 `src/data` 가 원본이고 `renewal/content.tsx` 가 묶어 넘깁니다. 프로젝트를 더하면 목록 · 첫 화면 블록 · 찾기에 같이 나타납니다. 화면 설계가 없는 프로젝트는 `projectScreens.ts` 의 `screenFor` 가 간단한 화면을 만듭니다.
 
-### 네비게이션 (`hooks/useSectionNavigation.ts`)
-
-| 입력               | 동작                                                  |
-| ------------------ | ----------------------------------------------------- |
-| 휠                 | 섹션 단위 스냅 (programmatic scroll flag로 루프 방지) |
-| ↑ / ↓              | `goToSection(active ± 1)`                             |
-| PageIndicator 클릭 | 해당 섹션으로 이동                                    |
-| GlobalScrollHint   | 다음 섹션                                             |
-
-**데스크톱:** `scrollY / innerHeight`로 activeSection 계산.
-
-**모바일:** 사이드바 높이(`useSidebarHeight`) + 100px intro threshold 후 섹션 높이(100vh) 단위 계산. Wrap 높이를 `calc((SECTION_BASE + projectCount) * 100vh + offset)`으로 명시.
-
-`prefers-reduced-motion: reduce`이면 커스텀 애니메이션 대신 즉시 `scrollTo`.
-
-### 진행 표시
-
-- `useScroll()` → `scrollYProgress` → 상단 `PrograssStyle` scaleX 바
-- `PageIndicator` — 데스크톱만, `data/pageIndicator.ts` 섹션 라벨
-
-## 테마 시스템
+## 첫 화면의 입력 흐름
 
 ```
-ThemeContext (isDarkMode, toggleTheme)
-    │
-    ├── themeContext.storage — localStorage read/write
-    │
-    └── styled-components ThemeProvider
-            ├── lightTheme / darkTheme (data/themes.ts)
-            └── GlobalStyle (styled/globalStyles.ts)
+실제 키보드 ─┐
+3D 키캡   ──┼─> useKeySearch 의 query ─> findProjects ─> 블록 솟음 · 결과 알림 · 이름 강조
+입력 칸   ──┘                                            └─ Enter ─> ProjectDrawer
 ```
 
-컴포넌트는 `useTheme()` 또는 `ThemeContext`로 색·간격 토큰에 접근합니다. 3D `BodyScene`은 `theme.accent`를 props로 받아 accent mesh 색에 반영합니다.
+- 전역 `keydown` 은 첫 화면이 보이고, 서랍 · 팔레트가 닫혀 있고, 다른 입력 칸에 초점이 없고, ⌘ · Ctrl · Alt 가 없을 때만 받습니다. 글자 키를 누르면 입력 칸으로 초점을 옮겨 그 글자부터 적힙니다.
+- 3D 키는 손을 뗄 때 글자를 넣습니다. 누른 채 8px 넘게 밀면 스크롤로 보고 무릅니다. 입력 칸에 초점을 주지 않아 휴대폰 자판이 올라오지 않습니다.
+- 3D 캔버스는 `aria-hidden` 이고, 같은 일을 하는 입력 칸과 단추 목록이 옆에 있습니다.
 
-## 3D 레이어
+## 3D 장면 (`stage/blocksScene.ts`)
 
-### BodyScene (전역 배경)
+- three 는 `BlocksStage` 가 첫 화면이 그려진 뒤 동적으로 받습니다. `keySearch.test.ts` 가 정적 import 를 막습니다.
+- 배치는 `blocksLayout.ts` 하나를 3D 와 평평한 판이 같이 읽습니다. 599px 이하는 휴대폰 자판 배열입니다.
+- 키캡은 크기별 형태와 글자 그림 한 장을 같이 쓰고, 움직임이 가라앉거나 화면 밖이면 그리지 않습니다.
 
-- **파일:** `component/background/BodyScene.tsx`, `SceneContent.tsx`, `MacbookModel.tsx`
-- **마운트:** `BodyBackground.tsx`
-- **조건:** `!is404Page && !reduceMotion && !isMobile`
-- **로딩:** `React.lazy` + `Suspense`
-- **카메라·조명:** `constants/three/bodyScene.ts`
+## 프로젝트 화면
 
-### HeroWireframe (히어로 카드)
+`projectScreens.ts` 가 층의 자리와 짝이 되는 한 일(`exp`)을 정하고, `ScreenFaces.tsx` 가 층의 내용을 그립니다. 상태는 화면마다 `useScreenDemo` 하나라서 한 층을 만지면 다른 층도 바뀝니다. 559px 이하에서는 줄여 넣지 않고 `main` 층만 제 크기로 펼칩니다. PDF 는 캔버스 그림을 담은 한 장을 `samplePdf.ts` 가 직접 만듭니다.
 
-- **파일:** `component/hero/HeroWireframe.tsx`, `HeroWireScene.tsx`, `AccentMesh.tsx`
-- **역할:** 히어로 카드 우측 wireframe Canvas
-- **상수:** `constants/three/heroWireframe.ts`
+## 빌드 · 시험
 
-모델 GLB는 `public/models/`에 두며 attribution은 `ATTRIBUTION.txt`에 기록합니다.
+| 명령                         | 설명                             |
+| ---------------------------- | -------------------------------- |
+| `yarn build`                 | 타입 검사 + 번들 + `404.html`    |
+| `yarn test --watchAll=false` | 찾기 규칙, 화면 조작, 첫 화면 글 |
+| `yarn format:check`          | Prettier                         |
 
-## UI 컴포넌트 (`/test`)
-
-`page/pageCommonComponent.tsx` — `component/ui/` 아래 Button, Input, CheckBox, Radio, TextArea, InputWithIcon, CardGallery, CardExpand 데모. 반응형은 `useResponsive`로 분기합니다.
-
-## 반응형
-
-`hooks/useResponsive.tsx` — `react-responsive` 미디어 쿼리로 `isDesktop` / `isTablet` / `isMobile` 제공.
-
-레이아웃 상수:
-
-- `SIDER_RAIL = 300` — 사이드바 고정 너비
-- 페이지·섹션 스타일 — `page/styles/pageLayout.styles.ts`
-
-## 데이터·타입 분리
-
-| 계층           | 역할                                       |
-| -------------- | ------------------------------------------ |
-| `data/*.ts(x)` | 정적 콘텐츠, JSX 아이콘 포함 프로젝트 목록 |
-| `types/`       | `Project`, `AppTheme`, 컴포넌트 props      |
-| `constants/`   | 애니메이션 preset, Three.js, layout 수치   |
-| `*.styles.ts`  | styled-components 정의 (컴포넌트와 분리)   |
-
-프로젝트 카드 키: `` `${project.title}-${project.date}` `` (동일 `key` 필드가 있어도 title+date로 구분).
-
-## 빌드·테스트
-
-| 명령                         | 설명                                           |
-| ---------------------------- | ---------------------------------------------- |
-| `yarn build`                 | `react-scripts build` — TypeScript 검사 + 번들 |
-| `yarn test --watchAll=false` | Jest, `src/App.test.tsx` 등                    |
-| `yarn format:check`          | Prettier                                       |
-
-`tsconfig.json`: `baseUrl: "src"`, strict mode. path alias 없이 폴더명 직접 import (`hooks`, `data/projects`).
-
-## 배포 (Vercel)
-
-- Build command: `yarn build` (또는 `npm run build`)
-- Output: `build/`
-- SPA: CRA 기본 — 모든 경로가 `index.html` fallback
-- Analytics: `@vercel/analytics/react` in `AppShell`
-
-## 확장 시 참고
-
-- **프로젝트 추가:** `data/projects.tsx` 배열에 항목 추가 → 섹션 수 자동 반영 (`useSectionNavigation`의 `projectCount`)
-- **스킬 수정:** `data/skillRadar.ts`, `SkillInsight.tsx`
-- **테마 색:** `data/themes.ts`만 수정하면 styled-components 전역 반영
+배포는 [README](../README.md#배포)를 봅니다.
