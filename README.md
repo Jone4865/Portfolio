@@ -113,4 +113,4 @@ yarn build
 npx --yes wrangler@4 pages deploy build --project-name jone4865-portfolio --branch main --commit-hash $(git rev-parse HEAD)
 ```
 
-빌드 뒤 `postbuild` 가 `index.html` 을 `404.html` 로 복사합니다. 없는 주소는 상태 404 로 같은 앱의 404 화면을 보여 주고, `/test` 는 `public/_redirects` 로 살립니다. 클라이언트 경로를 더하면 `_redirects` 에도 적습니다. `react-scripts build` 를 직접 부르면 `postbuild` 가 돌지 않으니 `yarn build` 나 `npm run build` 를 씁니다.
+빌드 뒤 `postbuild` 가 `index.html` 을 `404.html` 로 복사하고, 보안 머리말(CSP · 틀 막기)을 `build/_headers` 에 붙입니다(바깥 주소를 새로 쓰면 `scripts/headers.js` 목록에 더합니다). 없는 주소는 상태 404 로 같은 앱의 404 화면을 보여 주고, `/test` 는 `public/_redirects` 로 살립니다. 클라이언트 경로를 더하면 `_redirects` 에도 적습니다. `react-scripts build` 를 직접 부르면 `postbuild` 가 돌지 않으니 `yarn build` 나 `npm run build` 를 씁니다.
