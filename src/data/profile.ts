@@ -11,6 +11,7 @@ export const profile = {
     { key: 'challenge', label: '도전정신' },
     { key: 'detail', label: '꼼꼼함' },
   ] as const,
+  github: 'https://github.com/Jone4865',
   education: [
     {
       school: '홍익사범대학부속고등학교',

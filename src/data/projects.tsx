@@ -49,6 +49,20 @@ export const projects: Project[] = [
     ],
     subTitle: '인사·문서·전자계약·전자결재 통합 HR 시스템',
     title: 'HR System',
+    notes: [
+      {
+        label: '문제',
+        text: 'HTML과 마크다운이 섞인 문서를 안전하게 보여 주면서, 앱 화면의 테마와 문서 미리보기의 스타일을 함께 맞춰야 했습니다.',
+      },
+      {
+        label: '내 몫',
+        text: '개발 3명 팀에서 문서 작성·조회·미리보기 기능, 라이트·다크 테마 연동, pnpm 모노레포 빌드·배포 흐름을 맡았습니다.',
+      },
+      {
+        label: '결과',
+        text: '앱 화면과 문서 콘텐츠의 스타일 범위를 나눴고, 계약서·사규·공지·템플릿에 함께 쓰는 문서 화면을 만들었습니다.',
+      },
+    ],
     link: [
       {
         name: '서비스 링크(로그인 필요)',
@@ -74,6 +88,20 @@ export const projects: Project[] = [
     ],
     subTitle: '영업·유지보수·정산 통합 관리 시스템',
     title: 'Saleser',
+    notes: [
+      {
+        label: '문제',
+        text: '영업·유지보수·정산 업무를 한곳에서 관리하고, 많은 정산 데이터를 빠르게 찾아볼 수 있어야 했습니다.',
+      },
+      {
+        label: '내 몫',
+        text: '개발 3명 팀에서 정산 관리(청구·입금·지연·상태) 기능과 목록의 조회·필터·정렬·엑셀 다운로드를 만들었습니다.',
+      },
+      {
+        label: '결과',
+        text: '영업·유지보수 화면을 업무 영역별로 나누고, 검색·필터·정렬 UI를 공통으로 만들어 사용 방식을 맞췄습니다.',
+      },
+    ],
     link: [
       {
         name: '제품 소개 페이지',
@@ -101,6 +129,20 @@ export const projects: Project[] = [
     ],
     subTitle: '신규 사이트 및 관리자 사이트 개발',
     title: 'Hanwha Vision - STEP',
+    notes: [
+      {
+        label: '내 몫',
+        text: '프론트엔드 2명 중 한 명으로 파트너 포털의 신규 사이트와 관리자 사이트 주요 화면을 개발하고, 직군 사이에서 요구사항·API 스펙·일정을 조율했습니다.',
+      },
+      {
+        label: '왜 골랐나',
+        text: '검색 노출과 첫 화면 렌더링을 위해 SSR을 택했습니다. Jotai는 상태를 도메인 단위로 나누고 렌더링 영향을 줄이려고 골랐습니다.',
+      },
+      {
+        label: '결과',
+        text: 'next-intl과 Google 스프레드시트를 이어 번역 반영을 자동화했습니다.',
+      },
+    ],
     link: [
       {
         name: '서비스 링크',
@@ -154,6 +196,7 @@ export const projects: Project[] = [
     ],
     subTitle: '상품권 판매, IT 서비스 대행 사이트 구현',
     title: '방배사',
+    soloNote: '방배사 랜딩 페이지는 혼자 만들었습니다.',
   },
   {
     key: 'Lawdians',
@@ -379,6 +422,7 @@ export const earlierProjects: Project[] = [
     ],
     subTitle: '상품권 판매, IT 서비스 대행 사이트 랜딩페이지',
     title: '방배사 랜딩페이지',
+    soloNote: '혼자 만들었습니다.',
     link: [
       {
         name: '관련 영상 링크',

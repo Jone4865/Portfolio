@@ -12,28 +12,51 @@ type ProjectDetailProps = {
   onPickExp?: (exp: number | null) => void;
   /** 제목을 따로 보여 주는 자리(목록에서 고른 판)에서는 제목 줄을 숨깁니다. */
   hideTitle?: boolean;
+  /** 제목 · 기간 · 한 줄 설명을 바깥에서 이미 보여 준 자리(접힌 프로젝트) */
+  hideHead?: boolean;
 };
 
 /** 프로젝트 하나의 글 — 목적 · 팀 구성 → 한 일 → 기술 → 링크 순서. */
+/** 제목 · 회사 · 기간 · 팀 구성 · 한 줄 설명 */
+export function ProjectHead({ item, hideTitle = false }: { item: WorkItem; hideTitle?: boolean }) {
+  const { project } = item;
+  return (
+    <div className="info">
+      {!hideTitle && <h3>{project.title}</h3>}
+      <p className="meta">
+        <span>{project.key}</span>
+        <span>{project.date}</span>
+        <span>팀 구성: {project.people}</span>
+      </p>
+      <p className="purpose">{project.subTitle}</p>
+      {project.soloNote && <p className="solo">{project.soloNote}</p>}
+    </div>
+  );
+}
+
 export default function ProjectDetail({
   item,
   activeExp = null,
   onPickExp,
   hideTitle = false,
+  hideHead = false,
 }: ProjectDetailProps) {
   const { project } = item;
 
   return (
     <Detail>
-      <div className="info">
-        {!hideTitle && <h3>{project.title}</h3>}
-        <p className="meta">
-          <span>{project.key}</span>
-          <span>{project.date}</span>
-          <span>팀 구성: {project.people}</span>
-        </p>
-        <p className="purpose">{project.subTitle}</p>
-      </div>
+      {!hideHead && <ProjectHead item={item} hideTitle={hideTitle} />}
+
+      {project.notes && (
+        <dl className="case">
+          {project.notes.map((n) => (
+            <div key={n.label}>
+              <dt>{n.label}</dt>
+              <dd>{n.text}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div className="exp">
         <h4>한 일</h4>

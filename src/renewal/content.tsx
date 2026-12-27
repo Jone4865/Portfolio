@@ -32,7 +32,7 @@ export const hero = {
 };
 
 /** 맨 아래 줄에 적는 마지막 수정 날짜 — 내용을 고치면 같이 바꿉니다. */
-export const updatedAt = '2026.12.23';
+export const updatedAt = '2026.12.27';
 
 /** 프로젝트 화면 그림 옆에 적는 설명 */
 export const screenNote = '화면 그림은 설명을 위해 만든 예시이며 실제 화면과 다릅니다.';

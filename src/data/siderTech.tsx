@@ -50,6 +50,7 @@ export const techGroups: TechGroup[] = [
     label: '프레임워크',
     items: [
       { name: 'React', icon: <FaReact /> },
+      { name: 'Vue 3', icon: <SiVuedotjs /> },
       { name: 'Next.js', icon: <SiNextdotjs /> },
       { name: 'Vite', icon: <SiVite /> },
     ],
@@ -73,18 +74,12 @@ export const techGroups: TechGroup[] = [
       { name: 'Ant Design', icon: <SiAntdesign /> },
       { name: 'MUI', icon: <SiMui /> },
       { name: 'TOAST UI Editor', icon: <FaEdit /> },
+      { name: 'Naive UI', icon: <SiVuedotjs /> },
     ],
   },
 ];
 
 export const experienceGroups: TechGroup[] = [
-  {
-    label: 'Vue (실무)',
-    items: [
-      { name: 'Vue 3', icon: <SiVuedotjs /> },
-      { name: 'Naive UI', icon: <SiVuedotjs /> },
-    ],
-  },
   {
     label: '실시간·클라우드',
     items: [

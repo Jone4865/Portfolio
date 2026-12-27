@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import type { PaletteItem } from 'component/palette/CommandPalette';
 
 import { aiWorkflow, earlierProjects, profile, SECTION, workItems } from './content';
+import { revealAnchor } from './shared/revealAnchor';
 
 const initials = (title: string) => {
   const words = title.split(/[\s\-–·]+/).filter(Boolean);
@@ -18,6 +19,7 @@ const initials = (title: string) => {
 
 /** 자리표(#…)로 이동합니다. 같은 자리표가 이미 주소에 있어도 다시 움직이게 합니다. */
 export function goTo(anchor: string) {
+  revealAnchor(anchor);
   if (window.location.hash === `#${anchor}`) {
     document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
     window.dispatchEvent(new Event('hashchange'));

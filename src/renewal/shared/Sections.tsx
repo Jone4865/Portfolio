@@ -107,6 +107,7 @@ export function Lists() {
                     .map((s) => s.name)
                     .join(' · ')}
                 </span>
+                {p.soloNote && <span className="sub">{p.soloNote}</span>}
                 {p.link && p.link.length > 0 && (
                   <span className="more">
                     {p.link.map((l) => (
@@ -241,6 +242,12 @@ export function Contact() {
                 {profile.phone}
               </TextLink>
             </p>
+            <p>
+              <TextLink href={profile.github} target="_blank" rel="noopener noreferrer">
+                {profile.github.replace('https://', '')}
+                <Icon name="out" size={14} />
+              </TextLink>
+            </p>
             <div className="caps">
               <a className="hot" href={`mailto:${profile.email}`}>
                 <Icon name="mail" />
@@ -269,6 +276,9 @@ export function Contact() {
             ))}
             <a href={aiWorkflow.link.url} target="_blank" rel="noopener noreferrer">
               Jone Lab
+            </a>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer">
+              GitHub
             </a>
           </nav>
           <span className="year">{updatedAt} 수정</span>

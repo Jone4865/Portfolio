@@ -343,11 +343,12 @@ export const Playground = styled.section`
       padding-top: 32px;
     }
 
+    /* 좁은 화면은 첫 화면에 프로젝트 이름이 보이도록 찾기 줄을 3D 장면보다 먼저 놓습니다. */
     .dock {
-      order: 2;
+      order: 1;
       justify-items: start;
       gap: 8px;
-      padding-block: 8px 48px;
+      padding-block: 24px 16px;
       text-align: left;
     }
 
@@ -379,7 +380,7 @@ export const StageBox = styled.div`
 
   @media (max-width: 999px) {
     position: relative;
-    order: 1;
+    order: 2;
     inset: auto;
     height: min(82vw, 640px);
 

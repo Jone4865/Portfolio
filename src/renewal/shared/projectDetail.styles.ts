@@ -39,6 +39,26 @@ export const Detail = styled.article`
     letter-spacing: -0.015em;
   }
 
+  .solo {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .case {
+    display: grid;
+    gap: 14px;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .case dt {
+    font-weight: 600;
+  }
+
+  .case dd {
+    color: var(--fg-soft);
+  }
+
   .tech {
     display: grid;
     gap: 14px;
