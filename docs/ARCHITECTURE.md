@@ -7,6 +7,7 @@ App.tsx
 └── BrowserRouter
     └── AppShell
         ├── /        → RenewalRoot (본 묶음)
+        ├── /v2/     → GlassRoot (lazy, 전역 스타일이 따로)
         ├── /test    → UI 컴포넌트 데모 (lazy)
         └── *        → 404 (lazy)
 ```
@@ -26,6 +27,13 @@ RenewalRoot            전역 스타일, 등장 움직임, 주소의 #자리, �
 ```
 
 내용은 `src/data` 가 원본이고 `renewal/content.tsx` 가 묶어 넘깁니다. 프로젝트를 더하면 목록 · 첫 화면 블록 · 찾기에 같이 나타납니다. 화면 설계가 없는 프로젝트는 `projectScreens.ts` 의 `screenFor` 가 간단한 화면을 만듭니다.
+
+## 유리 창 버전 (`src/glass`, `/v2/`)
+
+- 두 버전의 단추는 라우터가 아니라 새로 여는 링크입니다. `build/v2/index.html` 은 `scripts/makeV2.js` 가 `index.html` 에서 첫 화면 글을 빼고 만듭니다. canonical · og 는 기본 버전 것 그대로입니다.
+- `GlassStage` 의 글과 타일은 실제 DOM 이고, 그 위에 `fog/FogPane`(WebGL 한 장)이 김을 그립니다. 34%를 닦거나, 톡 누르거나, 단추를 누르거나, 키보드 초점이 들어오면 다 걷힙니다. 모션 줄이기 설정이거나 WebGL 이 없으면 처음부터 맑습니다.
+- `CareerRail` 은 카드 번호(소수) 하나로 레일과 카드 층을 같이 옮깁니다. 달과 카드 번호의 변환은 `timeline.ts` 에 있습니다.
+- 용수철과 놓는 속도 계산은 `spring.ts` 입니다.
 
 ## 첫 화면의 입력 흐름
 

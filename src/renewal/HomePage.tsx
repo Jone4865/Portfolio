@@ -117,10 +117,16 @@ export default function HomePage({ onOpenPalette }: PageProps) {
           <div className="intro">
             <WaveTitle lines={hero.titleLines} beat={keys.beat} />
             <p>{hero.lead}</p>
-            <Button href={`#${SECTION.work}`}>
-              목록으로 보기
-              <Icon name="down" />
-            </Button>
+            <div className="go">
+              <Button href={`#${SECTION.work}`}>
+                목록으로 보기
+                <Icon name="down" />
+              </Button>
+              {/* 전역 스타일이 달라 라우터로 넘기지 않고 새로 엽니다. */}
+              <Button href="/v2/" data-kind="quiet">
+                다른 버전 보기
+              </Button>
+            </div>
             {/* 위 줄에 주소가 다 안 들어가는 폭에서만 보입니다. */}
             <div className="ways">
               <a href={`mailto:${profile.email}`}>{profile.email}</a>

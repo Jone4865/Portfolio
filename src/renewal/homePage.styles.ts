@@ -183,6 +183,12 @@ export const Playground = styled.section`
     letter-spacing: -0.01em;
   }
 
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .ways {
     display: none;
     flex-wrap: wrap;

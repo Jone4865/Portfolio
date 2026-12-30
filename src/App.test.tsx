@@ -43,6 +43,28 @@ describe('AppShell smoke tests', () => {
     expect(screen.getByText('페이지를 찾을 수 없습니다')).toBeInTheDocument();
   });
 
+  it('links the two versions to each other', async () => {
+    const { unmount } = renderApp('/');
+    await findTitle();
+    expect(screen.getByRole('link', { name: '다른 버전 보기' })).toHaveAttribute('href', '/v2/');
+    unmount();
+
+    renderApp('/v2/');
+    expect(await findTitle()).toHaveTextContent(profile.name);
+    expect(screen.getByRole('link', { name: '기본 버전 보기' })).toHaveAttribute('href', '/');
+  });
+
+  // 김(WebGL)을 못 쓰는 곳에서도 프로젝트와 경력, 연락처에 닿아야 합니다.
+  it('renders the glass version without WebGL', async () => {
+    renderApp('/v2/');
+    await findTitle();
+    projects.forEach((project) => {
+      expect(screen.getAllByText(project.title).length).toBeGreaterThan(0);
+    });
+    expect(screen.getByRole('slider', { name: '경력 시점' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '연락처' })).toBeInTheDocument();
+  });
+
   it('renders every active project with its opener', async () => {
     renderApp('/');
     await findTitle();

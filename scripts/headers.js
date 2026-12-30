@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const sha = (text) => `'sha256-${crypto.createHash('sha256').update(text).digest('base64')}'`;
 const hashes = new Set();
 let handlers = false;
-for (const file of ['build/index.html', 'build/404.html']) {
+for (const file of ['build/index.html', 'build/404.html', 'build/v2/index.html']) {
   const html = fs.readFileSync(file, 'utf8');
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) hashes.add(sha(code));
   // 글꼴 CSS 를 늦게 켜는 <link onload='…'>

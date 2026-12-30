@@ -221,6 +221,15 @@
         font-weight: 600;
         letter-spacing: -0.01em;
       }
+      #first-paint .fp-go {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #first-paint .fp-button.quiet {
+        background: #161618;
+        color: #f4f4f5;
+      }
       #first-paint .fp-ways {
         display: none;
         flex-wrap: wrap;
@@ -312,10 +321,13 @@
           인사·전자결재·정산 같은 B2B 업무 화면을 만듭니다. 설계와 판단은 제가, 반복 구현은 AI가
           맡습니다.
         </p>
-        <a class="fp-button" href="#work"
-          >목록으로 보기<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" /></svg
-        ></a>
+        <div class="fp-go">
+          <a class="fp-button" href="#work"
+            >목록으로 보기<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" /></svg
+          ></a>
+          <a class="fp-button quiet" href="/v2/">다른 버전 보기</a>
+        </div>
         <div class="fp-ways">
           <a href="mailto:cowhddnjsdl0@naver.com">cowhddnjsdl0@naver.com</a>
           <a href="tel:010-5705-4865">010-5705-4865</a>
