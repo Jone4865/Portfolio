@@ -454,7 +454,7 @@ export class FogPane {
     }
     this.travel += len;
     // 손이 지나간 자리에 자잘한 물기가 남고, 아래쪽으로 밀린 물은 흘러내립니다.
-    if (Math.random() < len / 46)
+    if (Math.random() < len / 120)
       this.addDrop(
         x1 + (Math.random() - 0.5) * r * 1.5,
         y1 + (Math.random() - 0.5) * r * 1.4,
