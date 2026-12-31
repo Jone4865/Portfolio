@@ -32,7 +32,7 @@ export const hero = {
 };
 
 /** 맨 아래 줄에 적는 마지막 수정 날짜 — 내용을 고치면 같이 바꿉니다. */
-export const updatedAt = '2026.12.27';
+export const updatedAt = '2026.12.31';
 
 /** 프로젝트 화면 그림 옆에 적는 설명 */
 export const screenNote = '화면 그림은 설명을 위해 만든 예시이며 실제 화면과 다릅니다.';
@@ -70,15 +70,6 @@ export function splitExperience(line: string): [string, string | null] {
   const at = line.indexOf('→');
   if (at < 0) return [line, null];
   return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
-}
-
-/** 기술란에 그 이름이 적힌 프로젝트 — 지금 목록과 이전 목록을 따로 돌려줍니다. */
-export function projectsUsing(tech: string) {
-  const uses = (p: Project) => p.stack.some((s) => s.name === tech);
-  return {
-    main: workItems.filter((w) => uses(w.project)),
-    earlier: earlierProjects.filter(uses),
-  };
 }
 
 export { aiWorkflow, earlierProjects, experienceGroups, profile, projects, techGroups };

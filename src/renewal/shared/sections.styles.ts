@@ -142,6 +142,23 @@ export const ListGrid = styled.div`
     gap: 0 24px;
   }
 
+  .main,
+  .side {
+    display: grid;
+    min-width: 0;
+  }
+
+  /* 날짜 · 메모 · 링크는 모든 줄이 같은 선에 오른쪽으로 맞습니다. */
+  .side {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .side a {
+    margin-block: -10px;
+    font-size: var(--fs-small);
+  }
+
   .name {
     font-size: var(--fs-body);
     font-weight: 600;
@@ -160,10 +177,9 @@ export const ListGrid = styled.div`
     font-size: var(--fs-small);
   }
 
-  .more {
-    justify-self: end;
-    margin-block: -10px;
-    font-size: var(--fs-small);
+  .stacks .rows {
+    grid-column: 1 / -1;
+    padding-top: 0;
   }
 
   .stacks {
@@ -173,8 +189,8 @@ export const ListGrid = styled.div`
   }
 
   .set h3 {
-    margin-bottom: 18px;
-    font-size: var(--fs-body);
+    margin-bottom: 14px;
+    font-size: var(--fs-small);
     font-weight: 600;
   }
 
@@ -194,8 +210,7 @@ export const ListGrid = styled.div`
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 10px;
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font-size: var(--fs-small);
   }
 
   .set dd span {
@@ -203,55 +218,6 @@ export const ListGrid = styled.div`
     align-items: center;
     gap: 6px;
     white-space: nowrap;
-  }
-
-  .set dd button {
-    ${keycap}
-    font-size: 0.9375rem;
-  }
-
-  /* 고른 키는 눌린 채로 있습니다. */
-  .set dd button[aria-pressed='true'] {
-    --key: var(--accent);
-    --key-ink: var(--accent-ink);
-    transform: translateY(var(--side));
-    box-shadow: none;
-  }
-
-  .set dd button[aria-pressed='true'] i {
-    color: inherit;
-  }
-
-  /* 키가 길게 이어지므로 결과는 화면 위에 붙여 둡니다. */
-  .used {
-    position: sticky;
-    top: 64px;
-    z-index: 1;
-    grid-column: 1 / -1;
-    padding-block: 6px;
-    background: var(--bg);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 18px;
-    min-height: 44px;
-    font-size: var(--fs-body);
-    line-height: 1.5;
-  }
-
-  .used b {
-    font-weight: 600;
-  }
-
-  .used span {
-    color: var(--fg-soft);
-  }
-
-  .rows li[data-on] .name {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 6px;
   }
 
   .set dd i {
@@ -292,19 +258,8 @@ export const ContactGrid = styled.div`
     text-wrap: balance;
   }
 
-  img {
-    grid-column: 7 / 9;
-    display: block;
-    width: 100%;
-    max-width: 170px;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius);
-  }
-
   .reach {
-    grid-column: 9 / -1;
+    grid-column: 7 / -1;
     display: grid;
     justify-items: start;
     gap: 4px;
@@ -356,21 +311,6 @@ export const ContactGrid = styled.div`
   @media (max-width: 899px) {
     .say {
       grid-column: 1 / -1;
-    }
-
-    img {
-      grid-column: 1 / 4;
-      max-width: 120px;
-    }
-
-    .reach {
-      grid-column: 4 / -1;
-    }
-  }
-
-  @media (max-width: 559px) {
-    img {
-      display: none;
     }
 
     .reach {

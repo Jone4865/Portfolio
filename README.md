@@ -39,12 +39,12 @@ yarn format:check   # Prettier 검사만
 
 ## 페이지·라우트
 
-| 경로    | 설명                                                           |
-| ------- | -------------------------------------------------------------- |
-| `/`     | 첫 화면 · 프로젝트 · 일하는 방식 · 소개 · 연락처               |
-| `/v2/`  | 유리 창 버전 — 김 서린 유리, 연도 레일, 같은 내용(`src/glass`) |
-| `/test` | UI 컴포넌트 데모 (Button, Input, CardGallery 등)               |
-| `*`     | 404 (`src/page/404.tsx`)                                       |
+| 경로    | 설명                                                                                   |
+| ------- | -------------------------------------------------------------------------------------- |
+| `/`     | 첫 화면 · 프로젝트 · 일하는 방식 · 소개 · 연락처                                       |
+| `/v2/`  | 유리 창 버전 — 저절로 닦이는 유리, 올해까지 넘어오는 연도 레일, 같은 내용(`src/glass`) |
+| `/test` | UI 컴포넌트 데모 (Button, Input, CardGallery 등)                                       |
+| `*`     | 404 (`src/page/404.tsx`)                                                               |
 
 라우팅은 `src/App.tsx` → `app/AppShell.tsx`의 `react-router-dom` Routes에서 처리합니다. 예전 디자인 판 주소(`?v=`)는 무시합니다.
 
@@ -56,7 +56,7 @@ yarn format:check   # Prettier 검사만
 | 제목          | 키를 칠 때마다 누른 자리에서 물결                                                                | `shared/WaveTitle.tsx`                    |
 | 프로젝트 화면 | 결재 · 거르기 · 언어 바꾸기 · 형식 검사 · PDF · 채팅 · 재고 고치기. 한 일에 올리면 층으로 벌어짐 | `shared/ScreenFaces.tsx`, `ProjectScreen` |
 | 스크롤        | 프로젝트 화면의 층이 스크롤에 맞춰 모임(CSS view timeline, 지원하지 않으면 처음부터 모인 모습)   | `shared/projectScreen.styles.ts`          |
-| 기술 스택     | 키를 누르면 그 기술이 기술란에 적힌 프로젝트                                                     | `shared/Sections.tsx`                     |
+| 기술 스택     | 프로젝트마다 쓴 기술을 적고, 전체 기술은 아래에 누르지 않는 목록으로 둠                          | `shared/Sections.tsx`                     |
 
 - 찾기의 글자는 화면의 `<input>` 하나가 원본입니다. 한글은 자판 키로 바꿔 비교해서 `ㅂㅂㅅ` 과 `qqt` 가 같은 결과입니다(`stage/keySearch.ts`).
 - 화면 속 데이터는 모두 예시이고 어디에도 보내지 않습니다.

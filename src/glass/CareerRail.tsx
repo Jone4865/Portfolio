@@ -26,8 +26,11 @@ import type { CareerCard } from './timeline';
 /** 해가 바뀌면 창밖의 철도 바뀝니다. */
 const SCENES = [spring4, summer, autumn, winter];
 const LAST = careerCards.length - 1;
-/** 처음에는 가장 최근 프로젝트를 앞에 둡니다. */
+/** 올해 — 가장 최근 프로젝트. 들어오면 여기까지 넘어와 멈춥니다. */
 const HOME = LAST - 1;
+/** 한 해에서 다음 해로 넘어가는 시간과 그 해에 머무는 시간 */
+const YEAR_MS = 480;
+const HOLD_MS = 170;
 const DRAG_START = 6;
 /** 놓은 속도로 더 미끄러져 가는 시간(초) */
 const GLIDE = 0.24;
@@ -161,15 +164,19 @@ const bars = (() => {
 
 /** 경력 — 레일이나 카드를 끌면 그 시점의 프로젝트가 앞으로 나옵니다. */
 export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
-  const [front, setFront] = useState(HOME);
-  const root = useRef<HTMLElement>(null);
+  /** 연도를 넘겨 보일 수 있으면 첫해에서, 아니면 처음부터 올해에서 시작합니다. */
+  const [first] = useState(() =>
+    prefersReducedMotion() || typeof IntersectionObserver === 'undefined' ? HOME : 0,
+  );
+  const [front, setFront] = useState(first);
+  const scene = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const year = useRef<HTMLSpanElement>(null);
   const month = useRef<HTMLElement>(null);
-  const position = useRef(HOME);
-  const shown = useRef(HOME);
+  const position = useRef(first);
+  const shown = useRef(first);
   const stop = useRef(() => {});
   const touched = useRef(false);
 
@@ -211,14 +218,14 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
   }, []);
 
   const go = useCallback(
-    (target: number, velocity = 0, soft = false) => {
+    (target: number, velocity = 0) => {
       stop.current();
       stop.current = spring({
         from: position.current,
         to: Math.max(0, Math.min(LAST, target)),
         velocity,
-        stiffness: soft ? 26 : 150,
-        damping: soft ? 9.5 : 19,
+        stiffness: 150,
+        damping: 19,
         rest: 0.002,
         onUpdate: place,
       });
@@ -236,24 +243,53 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
     };
   }, [place]);
 
-  // 처음 보일 때 레일이 2023년에서 지금까지 한 번 미끄러져 옵니다.
+  /** 첫해부터 한 해씩 넘겨 올해에서 멈춥니다. */
+  const playYears = useCallback(() => {
+    const stops = [...YEARS.slice(0, -1).map(firstCardOf), HOME];
+    const begin = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const t = Math.max(0, now - begin - HOLD_MS) / (YEAR_MS + HOLD_MS);
+      const i = Math.floor(t);
+      if (i >= stops.length - 1) {
+        place(HOME);
+        return;
+      }
+      const k = Math.min(1, ((t - i) * (YEAR_MS + HOLD_MS)) / YEAR_MS);
+      const from = monthAt(stops[i]);
+      const to = monthAt(stops[i + 1]);
+      place(positionAt(from + (to - from) * k * k * (3 - 2 * k)));
+      raf = requestAnimationFrame(tick);
+    });
+    stop.current();
+    stop.current = () => cancelAnimationFrame(raf);
+  }, [place]);
+
+  // 카드가 화면에 들어오면 연도를 넘기고, 손대지 않은 채 나갔다 오면 다시 넘깁니다.
   useEffect(() => {
-    const el = root.current;
-    if (!el || prefersReducedMotion() || typeof IntersectionObserver === 'undefined')
-      return undefined;
-    const watcher = new IntersectionObserver(
+    const el = scene.current;
+    if (!el || first === HOME) return undefined;
+    let played = false;
+    const enter = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        watcher.disconnect();
-        if (touched.current) return;
-        place(1);
-        go(HOME, 0, true);
+        if (!entry.isIntersecting || played || touched.current) return;
+        played = true;
+        playYears();
       },
-      { threshold: 0.35 },
+      { rootMargin: '0px 0px -35% 0px' },
     );
-    watcher.observe(el);
-    return () => watcher.disconnect();
-  }, [go, place]);
+    const leave = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || !played || touched.current) return;
+      played = false;
+      stop.current();
+      place(first);
+    });
+    enter.observe(el);
+    leave.observe(el);
+    return () => {
+      enter.disconnect();
+      leave.disconnect();
+    };
+  }, [first, place, playYears]);
 
   /** 레일과 카드 층이 같이 쓰는 끌기. toPosition 이 끈 거리를 카드 번호로 바꿉니다. */
   const drag = useRef<{
@@ -365,7 +401,7 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
   const now = monthLabel(careerCards[front].at);
 
   return (
-    <Career id="career" ref={root} aria-labelledby="career-title">
+    <Career id="career" aria-labelledby="career-title">
       <div className="top">
         <h2 id="career-title">경력</h2>
         <Years role="group" aria-label="연도로 가기">
@@ -381,12 +417,12 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
           ))}
         </Years>
         <p className="now" aria-hidden>
-          <span ref={year}>{monthLabel(careerCards[HOME].at).year}</span>
-          <small ref={month}>{monthLabel(careerCards[HOME].at).month}</small>
+          <span ref={year}>{monthLabel(careerCards[first].at).year}</span>
+          <small ref={month}>{monthLabel(careerCards[first].at).month}</small>
         </p>
       </div>
 
-      <div className="scene">
+      <div className="scene" ref={scene}>
         {SCENES.map((src, i) => (
           <img
             key={src}

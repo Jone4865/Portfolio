@@ -13,8 +13,9 @@ type StageState = 'wait' | 'fog' | 'clear';
 const TAP_MOVE = 8;
 const TAP_MS = 400;
 const WAIT_LIMIT_MS = 3000;
-const GUIDE_DELAY_MS = 500;
-const GUIDE_MS = 900;
+const HAND_DELAY_MS = 250;
+/** 저절로 닦는 시간 — 뒤이어 걷히는 시간까지 합쳐 2초 남짓입니다. */
+const HAND_MS = 1150;
 
 /** 손바닥(누른 채)은 넓게, 지나가는 포인터는 좁게 닦습니다. */
 const brushSize = (type: string, pressed: boolean, width: number) => {
@@ -24,11 +25,13 @@ const brushSize = (type: string, pressed: boolean, width: number) => {
 
 const until = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** 첫 화면 — 김 서린 유리를 문지르면 이름과 프로젝트가 드러납니다. */
+/** 첫 화면 — 김 서린 유리가 저절로 닦이며 이름과 프로젝트가 드러납니다. 손으로도 닦입니다. */
 export default function GlassStage({ onOpen }: { onOpen: (index: number) => void }) {
   const [state, setState] = useState<StageState>(() => (prefersReducedMotion() ? 'clear' : 'wait'));
   const [revealed, setRevealed] = useState<boolean[]>([]);
   const [canFog, setCanFog] = useState(false);
+  /** 다시 서린 김은 저절로 닦지 않고 손에 맡깁니다. */
+  const [byHand, setByHand] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<HTMLImageElement>(null);
@@ -43,7 +46,7 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
     if (!box || !img || !layer || prefersReducedMotion()) return undefined;
 
     let alive = true;
-    let guide = 0;
+    let hand = 0;
     let down: { x: number; y: number; t: number; far: boolean } | null = null;
     let last: { x: number; y: number } | null = null;
     const observer =
@@ -55,32 +58,51 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
       const r = box.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width };
     };
-    const stopGuide = () => {
-      cancelAnimationFrame(guide);
-      guide = -1;
-    };
-
-    /** 보이지 않는 손이 이름 줄을 한 번 닦아 보여 줍니다. */
-    const showGuide = () => {
-      const name = box.querySelector('h1 span:last-child')?.getBoundingClientRect();
-      if (!alive || guide === -1 || !name) return;
+    /** 이름 → 소개 글 → 타일 순서로 한 번에 닦고, 끝난 자리에서 나머지가 걷힙니다. */
+    const wipeAll = () => {
+      if (!alive) return;
       const r = box.getBoundingClientRect();
-      const size = name.height * 0.62;
-      const from = name.left - r.left;
-      const start = performance.now();
-      let prev = { x: from, y: name.top - r.top + name.height * 0.6 };
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / GUIDE_MS);
-        const ease = t * t * (3 - 2 * t);
-        const next = {
-          x: from + name.width * ease,
-          y: name.top - r.top + name.height * (0.6 - Math.sin(ease * Math.PI * 1.5) * 0.16),
-        };
-        fog.current?.wipe(prev.x, prev.y, next.x, next.y, size);
-        prev = next;
-        if (t < 1) guide = requestAnimationFrame(step);
+      const row = (selector: string) => {
+        const t = box.querySelector(selector)?.getBoundingClientRect();
+        return t ? t.top - r.top + t.height / 2 : r.height / 2;
       };
-      guide = requestAnimationFrame(step);
+      const size = Math.max(54, Math.min(104, r.width * 0.08));
+      const left = r.width * 0.07;
+      const right = r.width * 0.93;
+      const path = [
+        { x: left, y: row('h1 span:first-child') },
+        { x: Math.min(right, left + r.height), y: row('h1 span:last-child') },
+        { x: left, y: row('.lead') },
+        { x: right, y: row('.tiles') },
+      ];
+      const lengths = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
+      const total = lengths.reduce((a, b) => a + b, 0);
+      const at = (t: number) => {
+        let rest = total * t;
+        const i = lengths.findIndex((len, n) => {
+          if (rest <= len || n === lengths.length - 1) return true;
+          rest -= len;
+          return false;
+        });
+        const k = Math.min(1, rest / lengths[i]);
+        return {
+          x: path[i].x + (path[i + 1].x - path[i].x) * k,
+          y: path[i].y + (path[i + 1].y - path[i].y) * k,
+        };
+      };
+      const begin = performance.now();
+      let prev = at(0);
+      const step = (now: number) => {
+        const pane = fog.current;
+        if (!pane || pane.cleared) return;
+        const t = Math.max(0, Math.min(1, (now - begin) / HAND_MS));
+        const next = at(t * t * (3 - 2 * t));
+        pane.wipe(prev.x, prev.y, next.x, next.y, size);
+        prev = next;
+        if (t < 1) hand = requestAnimationFrame(step);
+        else pane.clearFrom(next.x, next.y);
+      };
+      hand = requestAnimationFrame(step);
     };
 
     const start = async () => {
@@ -110,8 +132,8 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
       observer?.observe(box);
       setCanFog(true);
       setState('fog');
-      await until(GUIDE_DELAY_MS);
-      showGuide();
+      await until(HAND_DELAY_MS);
+      wipeAll();
     };
 
     const onDown = (e: globalThis.PointerEvent) => {
@@ -119,7 +141,6 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
       const pane = fog.current;
       wasFogged.current = !!pane && !pane.isClearAt(p.x, p.y);
       if (!pane) return;
-      stopGuide();
       down = { x: p.x, y: p.y, t: performance.now(), far: false };
       last = p;
     };
@@ -130,7 +151,6 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
       const p = local(e);
       if (down && Math.hypot(p.x - down.x, p.y - down.y) > TAP_MOVE) down.far = true;
       if (last && (!down || down.far)) {
-        stopGuide();
         const pressed = e.buttons > 0;
         pane.wipe(last.x, last.y, p.x, p.y, brushSize(e.pointerType, pressed, p.w));
       }
@@ -156,7 +176,6 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
       if (el.closest('[data-fog-key]') || !el.matches(':focus-visible')) return;
       const r = box.getBoundingClientRect();
       const t = el.getBoundingClientRect();
-      stopGuide();
       fog.current?.clearFrom(t.left - r.left + t.width / 2, t.top - r.top + t.height / 2);
     };
 
@@ -169,7 +188,7 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
     window.addEventListener('pointercancel', onUp);
     return () => {
       alive = false;
-      stopGuide();
+      cancelAnimationFrame(hand);
       observer?.disconnect();
       fog.current?.destroy();
       fog.current = null;
@@ -191,6 +210,7 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
     }
     fog.current.refog();
     setRevealed([]);
+    setByHand(true);
     setState('fog');
   };
 
@@ -213,7 +233,7 @@ export default function GlassStage({ onOpen }: { onOpen: (index: number) => void
   }, []);
 
   return (
-    <Pane ref={host} id={SECTION.work} data-state={state}>
+    <Pane ref={host} id={SECTION.work} data-state={state} data-hand={byHand || undefined}>
       <img ref={scene} src={lake} alt="" draggable={false} {...{ fetchpriority: 'high' }} />
       <div>
         <h1>

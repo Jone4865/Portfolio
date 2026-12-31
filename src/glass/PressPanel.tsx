@@ -1,21 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 
 import profileImage from 'assets/image/profile.webp';
 import IntroContent from 'data/introContent';
 import {
   aiWorkflow,
-  contactLine,
+  earlierProjects,
   experienceGroups,
   greeting,
   profile,
-  projectsUsing,
   techGroups,
   workItems,
 } from 'renewal/content';
 import Icon from 'renewal/shared/Icon';
 
-import { Key, KeyLink } from './glassRoot.styles';
+import ContactCards from './ContactCards';
+import { KeyLink } from './glassRoot.styles';
 import { Device } from './pressPanel.styles';
 
 export const PANEL_ID = 'panel';
@@ -65,57 +65,52 @@ function How() {
 }
 
 function Tech({ onOpen }: { onOpen: (index: number) => void }) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const used = picked ? projectsUsing(picked) : null;
   return (
     <>
-      <h3>기술 스택</h3>
-      <p className="used" role="status">
-        {used ? (
-          <>
-            <b>{picked}</b>
-            {used.main.map((w) => (
-              <button key={w.id} type="button" onClick={() => onOpen(workItems.indexOf(w))}>
+      <h3>프로젝트에 쓴 기술</h3>
+      <ul className="works">
+        {workItems.map((w, i) => (
+          <li key={w.id}>
+            <p className="when">{w.project.date}</p>
+            <h4>
+              <button type="button" aria-haspopup="dialog" onClick={() => onOpen(i)}>
                 {w.project.title}
               </button>
-            ))}
-            {used.earlier.map((p) => (
-              <span key={p.title}>{p.title}</span>
-            ))}
-          </>
-        ) : (
-          '키로 된 기술을 누르면 그 기술을 쓴 프로젝트가 나옵니다.'
-        )}
-      </p>
-      <dl className="pairs">
-        {[...techGroups, ...experienceGroups].map((g) => (
-          <div key={g.label}>
-            <dt>{g.label}</dt>
-            <dd className="chips">
-              {g.items.map((t) => {
-                const { main, earlier } = projectsUsing(t.name);
-                const face = (
-                  <>
-                    <i aria-hidden>{t.icon}</i>
-                    {t.name}
-                  </>
-                );
-                if (!main.length && !earlier.length) return <span key={t.name}>{face}</span>;
-                return (
-                  <button
-                    key={t.name}
-                    type="button"
-                    aria-pressed={picked === t.name}
-                    onClick={() => setPicked(picked === t.name ? null : t.name)}
-                  >
-                    {face}
-                  </button>
-                );
-              })}
-            </dd>
-          </div>
+            </h4>
+            <p className="sub">{w.project.subTitle}</p>
+            <ul className="stack" aria-label={`${w.project.title}에 쓴 기술`}>
+              {w.project.stack.map((s) => (
+                <li key={s.name}>
+                  <i aria-hidden>{s.icon}</i>
+                  {s.name}
+                </li>
+              ))}
+            </ul>
+          </li>
         ))}
-      </dl>
+      </ul>
+      <section className="small">
+        <h4>이전 프로젝트</h4>
+        <dl>
+          {earlierProjects.map((p) => (
+            <div key={p.title}>
+              <dt>{p.title}</dt>
+              <dd>{p.stack.map((s) => s.name).join(' · ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className="small">
+        <h4>기술 목록</h4>
+        <dl>
+          {[...techGroups, ...experienceGroups].map((g) => (
+            <div key={g.label}>
+              <dt>{g.label}</dt>
+              <dd>{g.items.map((t) => t.name).join(' · ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </>
   );
 }
@@ -156,51 +151,6 @@ function About() {
   );
 }
 
-function Contact() {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${profile.email}`;
-    }
-  };
-
-  return (
-    <>
-      <h3>{contactLine}</h3>
-      <div className="mail">
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        <a href={profile.phoneTel}>{profile.phone}</a>
-      </div>
-      <div className="keys">
-        <KeyLink href={`mailto:${profile.email}`}>
-          <Icon name="mail" />
-          메일 쓰기
-        </KeyLink>
-        <KeyLink href={profile.phoneTel}>
-          <Icon name="phone" />
-          전화 걸기
-        </KeyLink>
-        <Key type="button" onClick={copy}>
-          <Icon name={copied ? 'check' : 'copy'} />
-          <span aria-live="polite">{copied ? '복사했습니다' : '메일 주소 복사'}</span>
-        </Key>
-        <KeyLink href={profile.github} target="_blank" rel="noopener noreferrer">
-          {profile.github.replace('https://', '')}
-          <Icon name="out" size={14} />
-        </KeyLink>
-      </div>
-    </>
-  );
-}
-
 /** 일하는 방식 · 기술 · 소개 · 연락처 — 단추 네 개로 넘기는 화면 하나 */
 export default function PressPanel({ tab, onTab, onOpen }: PressPanelProps) {
   const list = useRef<HTMLDivElement>(null);
@@ -220,7 +170,7 @@ export default function PressPanel({ tab, onTab, onOpen }: PressPanelProps) {
     how: <How />,
     tech: <Tech onOpen={onOpen} />,
     about: <About />,
-    contact: <Contact />,
+    contact: <ContactCards />,
   };
 
   return (

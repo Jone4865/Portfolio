@@ -12,9 +12,9 @@ import {
   navLinks,
   profile,
   SECTION,
-  projectsUsing,
   techGroups,
   updatedAt,
+  workItems,
 } from '../content';
 
 import Icon from './Icon';
@@ -78,12 +78,8 @@ export function About() {
   );
 }
 
-const MAIN_STACK_COUNT = 3;
-
-/** 이전 프로젝트와 기술 스택 — 양 끝에 이름과 값이 놓이는 줄 목록 */
+/** 이전 프로젝트와 기술 스택 — 프로젝트마다 쓴 기술을 적고, 전체 기술은 아래에 작게 둡니다. */
 export function Lists() {
-  const [tech, setTech] = useState<string | null>(null);
-  const used = tech ? projectsUsing(tech) : null;
   return (
     <Field data-tone="paper2" aria-labelledby="earlier-title">
       <Frame>
@@ -93,37 +89,27 @@ export function Lists() {
           </Head>
           <ul className="rows">
             {earlierProjects.map((p, i) => (
-              <li
-                key={`${p.title}-${p.date}`}
-                data-on={used?.earlier.includes(p) ? 'true' : undefined}
-                data-reveal
-                style={delay(Math.min(i, 4))}
-              >
-                <span className="name">{p.title}</span>
-                <span className="value">{p.date}</span>
-                <span className="sub">
-                  {p.stack
-                    .slice(0, MAIN_STACK_COUNT)
-                    .map((s) => s.name)
-                    .join(' · ')}
+              <li key={`${p.title}-${p.date}`} data-reveal style={delay(Math.min(i, 4))}>
+                <span className="main">
+                  <span className="name">{p.title}</span>
+                  <span className="sub">{p.stack.map((s) => s.name).join(' · ')}</span>
                 </span>
-                {p.soloNote && <span className="sub">{p.soloNote}</span>}
-                {p.link && p.link.length > 0 && (
-                  <span className="more">
-                    {p.link.map((l) => (
-                      <TextLink
-                        key={l.url}
-                        href={l.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${p.title} ${l.name} (새 탭)`}
-                      >
-                        {l.name.replace(' 링크', '')}
-                        <Icon name="out" size={14} />
-                      </TextLink>
-                    ))}
-                  </span>
-                )}
+                <span className="side">
+                  <span className="value">{p.date}</span>
+                  {p.soloNote && <span className="sub">{p.soloNote}</span>}
+                  {p.link?.map((l) => (
+                    <TextLink
+                      key={l.url}
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${p.title} ${l.name} (새 탭)`}
+                    >
+                      {l.name.replace(' 링크', '')}
+                      <Icon name="out" size={14} />
+                    </TextLink>
+                  ))}
+                </span>
               </li>
             ))}
           </ul>
@@ -132,23 +118,21 @@ export function Lists() {
             기술 스택
           </Head>
           <div className="stacks" role="group" aria-labelledby="stack-title">
-            <p className="used" role="status">
-              {used ? (
-                <>
-                  <b>{tech}</b>
-                  {used.main.map((w) => (
-                    <TextLink key={w.id} href={`#${w.anchor}`}>
-                      {w.project.title}
-                    </TextLink>
-                  ))}
-                  {used.earlier.map((p) => (
-                    <span key={p.title}>{p.title}</span>
-                  ))}
-                </>
-              ) : (
-                '키로 된 기술을 누르면 그 기술을 쓴 프로젝트가 나옵니다.'
-              )}
-            </p>
+            <ul className="rows">
+              {workItems.map(({ id, anchor, project }) => (
+                <li key={id} data-reveal>
+                  <span className="main">
+                    <span className="name">
+                      <TextLink href={`#${anchor}`}>{project.title}</TextLink>
+                    </span>
+                    <span className="sub">{project.stack.map((s) => s.name).join(' · ')}</span>
+                  </span>
+                  <span className="side">
+                    <span className="value">{project.date}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
             {[
               { title: '주로 쓰는 기술', groups: techGroups },
               { title: '써 본 기술', groups: experienceGroups },
@@ -160,28 +144,12 @@ export function Lists() {
                     <div key={g.label}>
                       <dt>{g.label}</dt>
                       <dd>
-                        {g.items.map((t) => {
-                          const face = (
-                            <>
-                              <i aria-hidden>{t.icon}</i>
-                              {t.name}
-                            </>
-                          );
-                          const { main, earlier } = projectsUsing(t.name);
-                          // 프로젝트 기술란에 없는 이름은 눌러도 나올 것이 없어 글로만 둡니다.
-                          if (!main.length && !earlier.length)
-                            return <span key={t.name}>{face}</span>;
-                          return (
-                            <button
-                              key={t.name}
-                              type="button"
-                              aria-pressed={tech === t.name}
-                              onClick={() => setTech(tech === t.name ? null : t.name)}
-                            >
-                              {face}
-                            </button>
-                          );
-                        })}
+                        {g.items.map((t) => (
+                          <span key={t.name}>
+                            <i aria-hidden>{t.icon}</i>
+                            {t.name}
+                          </span>
+                        ))}
                       </dd>
                     </div>
                   ))}
@@ -219,16 +187,7 @@ export function Contact() {
           <p className="say" data-reveal>
             {contactLine}
           </p>
-          <img
-            src={profileImage}
-            alt=""
-            width={800}
-            height={800}
-            loading="lazy"
-            data-reveal
-            style={delay(1)}
-          />
-          <div className="reach" data-reveal style={delay(2)}>
+          <div className="reach" data-reveal style={delay(1)}>
             <h2 id="contact-title">연락처</h2>
             <p>
               <TextLink href={`mailto:${profile.email}`}>

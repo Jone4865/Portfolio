@@ -18,8 +18,8 @@ export const Pane = styled.div`
   user-select: none;
   -webkit-user-select: none;
 
-  /* 김이 있는 동안에는 손가락이 화면을 밀지 않고 유리를 닦습니다. */
-  &[data-state='fog'] {
+  /* 손으로 닦는 동안에는 손가락이 화면을 밀지 않습니다. 저절로 닦일 때는 스크롤이 됩니다. */
+  &[data-hand][data-state='fog'] {
     touch-action: none;
   }
 
@@ -235,6 +235,11 @@ export const Hint = styled.div`
     font-size: 0.9375rem;
     font-weight: 500;
     transition: opacity 0.3s ease;
+  }
+
+  /* 저절로 닦이는 동안에는 자리만 잡아 둡니다. */
+  [data-state='fog']:not([data-hand]) > & {
+    visibility: hidden;
   }
 
   [data-state='clear'] > & span {

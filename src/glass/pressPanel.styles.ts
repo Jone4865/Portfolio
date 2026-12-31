@@ -1,6 +1,6 @@
 import styled, { keyframes } from 'styled-components';
 
-import { pressable, Section } from './glassRoot.styles';
+import { BOUNCE, pressable, Section } from './glassRoot.styles';
 
 const appear = keyframes`
   from { opacity: 0; transform: translateY(8px); }
@@ -25,7 +25,8 @@ export const Device = styled(Section)`
   .screen {
     display: grid;
     min-height: 440px;
-    padding: clamp(20px, 3.6vw, 52px);
+    --inset: clamp(20px, 3.6vw, 52px);
+    padding: var(--inset);
     border-radius: 22px;
     background: #f1f3f2;
     box-shadow:
@@ -94,51 +95,138 @@ export const Device = styled(Section)`
     gap: 8px;
   }
 
-  .chips {
+  h4 {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+  }
+
+  .works {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* 카드 어디를 눌러도 프로젝트 시트가 열립니다. */
+  .works > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(#ffffff, #f8fafa);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 0 0 1px rgba(20, 23, 26, 0.06),
+      0 8px 16px -10px rgba(20, 23, 26, 0.24);
+    transition: transform 0.32s ${BOUNCE};
+  }
+
+  @media (hover: hover) {
+    .works > li:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .works > li:active {
+    transform: scale(0.985);
+  }
+
+  .works .when,
+  .works .sub {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .works h4 {
+    margin: 6px 0 4px;
+  }
+
+  .works button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .works button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+  }
+
+  .works button:focus-visible {
+    outline: 0;
+  }
+
+  .works button:focus-visible::after {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .stack {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .chips button {
-    ${pressable}
-    padding: 0 14px;
-  }
-
-  .chips button svg,
-  .chips span svg {
-    flex: none;
-  }
-
-  .chips span {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 6px;
+    gap: 6px 14px;
+    margin-top: auto;
+    padding-top: 18px;
     font-size: 0.9375rem;
     font-weight: 500;
   }
 
-  .used {
-    display: flex;
-    flex-wrap: wrap;
+  .stack li {
+    display: inline-flex;
     align-items: center;
-    gap: 4px 14px;
-    min-height: 44px;
+    gap: 6px;
+    white-space: nowrap;
   }
 
-  .used button {
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 5px;
-    cursor: pointer;
+  .stack i {
+    display: inline-flex;
+    color: var(--ink-soft);
+  }
+
+  .small h4 {
+    margin-bottom: 10px;
+    font-size: 1rem;
+  }
+
+  .small dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 32px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .small dd {
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 1099px) {
+    .works {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 599px) {
+    .works,
+    .small dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .works > li {
+      transition: none;
+    }
   }
 
   .about {
@@ -165,37 +253,6 @@ export const Device = styled(Section)`
 
   .letter span {
     font-weight: 700;
-  }
-
-  .mail {
-    font-size: clamp(1.25rem, 0.7rem + 2.6vw, 3rem);
-    font-weight: 500;
-    line-height: 1.35;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .mail a {
-    display: block;
-    width: fit-content;
-    min-height: 44px;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.18em;
-    text-decoration-color: rgba(20, 23, 26, 0.3);
-  }
-
-  .mail a:hover {
-    text-decoration-color: var(--accent);
-  }
-
-  .keys {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .where {
-    color: var(--ink-soft);
   }
 
   [role='tablist'] {
