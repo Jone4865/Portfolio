@@ -34,20 +34,12 @@ export function parseSpan(date: string): Span {
 
 export type CareerCard =
   | { kind: 'earlier'; id: string; at: number; label: string; spans: Span[] }
-  | { kind: 'work'; id: string; at: number; label: string; spans: Span[]; item: WorkItem }
-  | { kind: 'ai'; id: string; at: number; label: string; spans: Span[] };
+  | { kind: 'work'; id: string; at: number; label: string; spans: Span[]; item: WorkItem };
 
 const earlierSpans = earlierProjects.map((p) => parseSpan(p.date));
 
-/** 오래된 것부터 지금까지. 맨 뒤 카드는 AI와 함께 일하는 방식입니다. */
+/** 올해부터 과거로 — 왼쪽(0번)이 가장 최근이고 오른쪽으로 갈수록 오래된 것입니다. */
 export const careerCards: CareerCard[] = [
-  {
-    kind: 'earlier' as const,
-    id: 'earlier',
-    at: Math.min(...earlierSpans.map((s) => s.from)),
-    label: '이전 프로젝트',
-    spans: earlierSpans,
-  },
   ...workItems
     .map((item) => {
       const span = parseSpan(item.project.date);
@@ -60,15 +52,18 @@ export const careerCards: CareerCard[] = [
         item,
       };
     })
-    .sort((a, b) => a.at - b.at),
+    .sort((a, b) => b.at - a.at),
   {
-    kind: 'ai' as const,
-    id: 'ai',
-    at: LAST_MONTH,
-    label: 'AI와 함께 일하는 방식',
-    spans: [],
+    kind: 'earlier' as const,
+    id: 'earlier',
+    at: Math.min(...earlierSpans.map((s) => s.from)),
+    label: '이전 프로젝트',
+    spans: earlierSpans,
   },
 ];
+
+/** 레일에서 그 달이 시작하는 자리(달 수) — 왼쪽 끝이 지금입니다. */
+export const railAt = (month: number) => LAST_MONTH + 1 - month;
 
 /** 카드 번호(소수) → 레일의 달(소수). 끝을 넘으면 같은 기울기로 잇습니다. */
 export function monthAt(position: number, cards: { at: number }[] = careerCards): number {
@@ -79,7 +74,7 @@ export function monthAt(position: number, cards: { at: number }[] = careerCards)
 /** 레일의 달 → 카드 번호. monthAt 의 반대입니다. */
 export function positionAt(month: number, cards: { at: number }[] = careerCards): number {
   let i = 0;
-  while (i < cards.length - 2 && month >= cards[i + 1].at) i += 1;
+  while (i < cards.length - 2 && month <= cards[i + 1].at) i += 1;
   return i + (month - cards[i].at) / (cards[i + 1].at - cards[i].at);
 }
 
@@ -90,7 +85,7 @@ export function detent(position: number): number {
   return base + t * t * (3 - 2 * t);
 }
 
-/** 그 해에 시작한 첫 카드 */
+/** 그 해에 시작한 것 가운데 가장 최근 카드 */
 export function firstCardOf(year: string): number {
   return careerCards.findIndex((c) => monthLabel(c.at).year === year);
 }

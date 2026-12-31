@@ -19,13 +19,14 @@ describe('career timeline', () => {
     expect(parseSpan('2025.12 - 현재')).toEqual({ from: 35, to: LAST_MONTH });
   });
 
-  it('keeps every project on the rail in time order, with the AI card last', () => {
+  it('puts this year on the left and older work to the right', () => {
     const work = careerCards.filter((c) => c.kind === 'work');
     expect(work).toHaveLength(projects.length);
     const at = careerCards.map((c) => c.at);
     // 같은 달에 두 카드가 놓이면 레일에서 고를 수 없습니다.
-    at.slice(1).forEach((m, i) => expect(m).toBeGreaterThan(at[i]));
-    expect(careerCards[careerCards.length - 1].kind).toBe('ai');
+    at.slice(1).forEach((m, i) => expect(m).toBeLessThan(at[i]));
+    expect(monthLabel(at[0]).year).toBe(YEARS[YEARS.length - 1]);
+    expect(careerCards[careerCards.length - 1].kind).toBe('earlier');
   });
 
   it('maps rail and card positions both ways', () => {

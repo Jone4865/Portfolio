@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 import { MAIN_CONTENT_ID } from 'constants/layout';
 import { aiWorkflow, profile, SECTION, updatedAt } from 'renewal/content';
@@ -17,11 +17,6 @@ export default function GlassRoot() {
   const [picked, setPicked] = useState<number | null>(null);
   const [tab, setTab] = useState<PanelTab>('how');
   useLayoutEffect(removeFirstPaint, []);
-
-  const showHow = useCallback(() => {
-    setTab('how');
-    document.getElementById(PANEL_ID)?.scrollIntoView({ block: 'start' });
-  }, []);
 
   return (
     <>
@@ -61,7 +56,7 @@ export default function GlassRoot() {
 
       <main id={MAIN_CONTENT_ID}>
         <GlassStage onOpen={setPicked} />
-        <CareerRail onOpen={setPicked} onHow={showHow} />
+        <CareerRail onOpen={setPicked} />
         <PressPanel tab={tab} onTab={setTab} onOpen={setPicked} />
       </main>
 

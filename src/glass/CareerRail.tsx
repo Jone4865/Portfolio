@@ -5,7 +5,7 @@ import autumn from 'assets/image/glass/autumn.webp';
 import spring4 from 'assets/image/glass/spring.webp';
 import summer from 'assets/image/glass/summer.webp';
 import winter from 'assets/image/glass/winter.webp';
-import { aiWorkflow, earlierProjects, splitExperience, workItems } from 'renewal/content';
+import { earlierProjects, splitExperience, workItems } from 'renewal/content';
 import type { WorkItem } from 'renewal/content';
 import Icon from 'renewal/shared/Icon';
 
@@ -19,6 +19,7 @@ import {
   monthAt,
   monthLabel,
   positionAt,
+  railAt,
   YEARS,
 } from './timeline';
 import type { CareerCard } from './timeline';
@@ -26,13 +27,10 @@ import type { CareerCard } from './timeline';
 /** 해가 바뀌면 창밖의 철도 바뀝니다. */
 const SCENES = [spring4, summer, autumn, winter];
 const LAST = careerCards.length - 1;
-/** 올해 — 가장 최근 프로젝트. 처음에 이 카드가 보입니다. */
-const HOME = LAST - 1;
 const SHOW_MS = 520;
 
 type CareerRailProps = {
   onOpen: (index: number) => void;
-  onHow: () => void;
 };
 
 const vars = (values: Record<string, number>) =>
@@ -78,7 +76,7 @@ function WorkFace({ item, onOpen }: { item: WorkItem; onOpen: () => void }) {
 }
 
 const earlierRange = (() => {
-  const spans = careerCards[0].spans;
+  const spans = careerCards[LAST].spans;
   const text = (m: number) => Object.values(monthLabel(m)).join('.');
   return [Math.min(...spans.map((s) => s.from)), Math.max(...spans.map((s) => s.to))]
     .map(text)
@@ -116,57 +114,32 @@ function EarlierFace({ label }: { label: string }) {
   );
 }
 
-function AiFace({ onHow }: { onHow: () => void }) {
-  return (
-    <>
-      <p className="when">
-        <span>지금</span>
-      </p>
-      <h3>{aiWorkflow.title}</h3>
-      <p>{aiWorkflow.lead}</p>
-      <ul className="did">
-        {aiWorkflow.principles.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ul>
-      <div className="end">
-        <button type="button" onClick={onHow}>
-          자세히 보기
-        </button>
-        <span>
-          {aiWorkflow.usage
-            .slice(0, 2)
-            .map((u) => u.label)
-            .join(' · ')}
-        </span>
-      </div>
-    </>
-  );
-}
-
 /** 레일의 막대 — 겹치는 기간은 줄을 나눕니다. */
 const bars = (() => {
   const ends: number[] = [];
-  return careerCards.flatMap((card, i) =>
-    card.spans.map((s) => {
-      let lane = ends.findIndex((end) => end < s.from);
+  return careerCards
+    .flatMap((card, i) =>
+      card.spans.map((s) => ({ card: i, at: railAt(s.to + 1), len: s.to - s.from + 1 })),
+    )
+    .sort((a, b) => a.at - b.at)
+    .map((bar) => {
+      let lane = ends.findIndex((end) => end <= bar.at);
       if (lane < 0) lane = ends.length;
-      ends[lane] = s.to;
-      return { card: i, lane, at: s.from, len: s.to - s.from + 1 };
-    }),
-  );
+      ends[lane] = bar.at + bar.len;
+      return { ...bar, lane };
+    });
 })();
 
-/** 경력 — 올해가 먼저 보이고, 연도 · 화살표 · 레일을 누를 때만 그 시점의 프로젝트로 바뀝니다. */
-export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
-  const [front, setFront] = useState(HOME);
+/** 경력 — 왼쪽이 올해, 오른쪽으로 갈수록 과거. 연도 · 화살표 · 레일을 누를 때만 그 시점의 프로젝트로 바뀝니다. */
+export default function CareerRail({ onOpen }: CareerRailProps) {
+  const [front, setFront] = useState(0);
   const scene = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const year = useRef<HTMLSpanElement>(null);
   const month = useRef<HTMLElement>(null);
-  const position = useRef(HOME);
-  const shown = useRef(HOME);
+  const position = useRef(0);
+  const shown = useRef(0);
   const stop = useRef(() => {});
 
   const monthWidth = () => (track.current?.offsetWidth ?? 0) / (LAST_MONTH + 1) || 30;
@@ -174,7 +147,8 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
   const place = useCallback((next: number) => {
     position.current = next;
     const at = monthAt(next);
-    if (track.current) track.current.style.transform = `translate3d(${-at * monthWidth()}px, 0, 0)`;
+    if (track.current)
+      track.current.style.transform = `translate3d(${-railAt(at) * monthWidth()}px, 0, 0)`;
     const label = monthLabel(Math.max(0, Math.min(LAST_MONTH, at)));
     if (year.current) year.current.textContent = label.year;
     if (month.current) month.current.textContent = label.month;
@@ -267,7 +241,7 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
   const onRailClick = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const offset = (e.clientX - r.left - r.width / 2) / monthWidth();
-    go(Math.round(positionAt(monthAt(position.current) + offset)));
+    go(Math.round(positionAt(monthAt(position.current) - offset)));
   };
 
   // 위아래 화살표와 Home · End 는 페이지 스크롤에 남겨 둡니다.
@@ -279,7 +253,6 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
 
   const face = (card: CareerCard): ReactNode => {
     if (card.kind === 'earlier') return <EarlierFace label={card.label} />;
-    if (card.kind === 'ai') return <AiFace onHow={onHow} />;
     return <WorkFace item={card.item} onOpen={() => onOpen(workItems.indexOf(card.item))} />;
   };
 
@@ -290,7 +263,7 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
       <div className="top">
         <h2 id="career-title">경력</h2>
         <Years role="group" aria-label="연도로 가기">
-          {YEARS.map((y) => (
+          {[...YEARS].reverse().map((y) => (
             <button
               key={y}
               type="button"
@@ -302,8 +275,8 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
           ))}
         </Years>
         <p className="now" aria-hidden>
-          <span ref={year}>{monthLabel(careerCards[HOME].at).year}</span>
-          <small ref={month}>{monthLabel(careerCards[HOME].at).month}</small>
+          <span ref={year}>{monthLabel(careerCards[0].at).year}</span>
+          <small ref={month}>{monthLabel(careerCards[0].at).month}</small>
         </p>
       </div>
 
@@ -330,7 +303,7 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
         <RailRow>
           <button
             type="button"
-            aria-label="이전 시점"
+            aria-label="더 최근"
             disabled={front === 0}
             onClick={() => go(front - 1)}
           >
@@ -349,7 +322,11 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
           >
             <div className="track" ref={track} style={vars({ months: LAST_MONTH + 1 })}>
               {YEARS.map((y, i) => (
-                <span key={y} className="year" style={vars({ at: i * 12 })}>
+                <span
+                  key={y}
+                  className="year"
+                  style={vars({ at: Math.max(0, railAt((i + 1) * 12)) })}
+                >
                   {y}
                 </span>
               ))}
@@ -366,7 +343,7 @@ export default function CareerRail({ onOpen, onHow }: CareerRailProps) {
           </Rail>
           <button
             type="button"
-            aria-label="다음 시점"
+            aria-label="더 과거"
             disabled={front === LAST}
             onClick={() => go(front + 1)}
           >
