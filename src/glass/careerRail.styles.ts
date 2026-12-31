@@ -12,7 +12,7 @@ export const Career = styled(Section)`
     margin: 0 8px 16px;
   }
 
-  /* 레일을 끄는 동안 바늘이 가리키는 달 */
+  /* 바늘이 가리키는 달 */
   .now {
     font-size: clamp(3rem, 2rem + 4vw, 5.25rem);
     font-weight: 300;
@@ -87,14 +87,6 @@ export const Deck = styled.div`
   width: min(100%, 860px);
   margin-left: auto;
   padding: 26px calc(var(--step) * 2) 0 0;
-  touch-action: pan-y;
-  cursor: grab;
-
-  &[data-drag] {
-    cursor: grabbing;
-    user-select: none;
-    -webkit-user-select: none;
-  }
 
   @media (max-width: 899px) {
     --step: 11px;
@@ -257,7 +249,7 @@ export const RailRow = styled.div`
   }
 `;
 
-/** 끌어서 돌리는 연도 레일 — 가운데 바늘은 멈춰 있고 자가 움직입니다. */
+/** 연도 레일 — 누른 달이 가운데 바늘로 옵니다. */
 export const Rail = styled.div`
   ${glass}
   position: relative;
@@ -271,14 +263,9 @@ export const Rail = styled.div`
     inset 0 0 0 1px rgba(255, 255, 255, 0.6),
     0 1px 0 rgba(255, 255, 255, 0.8);
   overflow: hidden;
-  touch-action: pan-y;
-  cursor: grab;
+  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-
-  &[data-drag] {
-    cursor: grabbing;
-  }
 
   &:focus-visible {
     outline-offset: 4px;

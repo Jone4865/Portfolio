@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import lake from 'assets/image/glass/lake.webp';
 import { contactLine, profile } from 'renewal/content';
 import Icon from 'renewal/shared/Icon';
 import type { IconName } from 'renewal/shared/Icon';
@@ -50,7 +49,7 @@ const WAYS: Way[] = [
 
 const DONE_MS = 2000;
 
-/** 연락처 — 풍경 앞에 놓인 유리 카드 세 장. 카드마다 바로 연락하거나 값을 복사합니다. */
+/** 연락처 — 먹색 유리 한 장에 놓인 세 줄. 줄마다 바로 연락하거나 값을 복사합니다. */
 export default function ContactCards() {
   const [result, setResult] = useState<{ id: string; ok: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -80,7 +79,6 @@ export default function ContactCards() {
 
   return (
     <Contact>
-      <img src={lake} alt="" loading="lazy" draggable={false} />
       <h3>{contactLine}</h3>
       <ul>
         {WAYS.map((way) => {

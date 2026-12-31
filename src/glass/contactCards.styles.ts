@@ -1,65 +1,51 @@
 import styled from 'styled-components';
 
-import { glass, pressable } from './glassRoot.styles';
+import { pressable } from './glassRoot.styles';
 
-/** 화면 칸을 가득 채운 풍경 위에 유리 카드를 놓습니다. */
+/** 사진 없이 화면 칸을 가득 채운 먹색 유리. 값은 크게, 단추는 오른쪽 한 줄에 맞춥니다. */
 export const Contact = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 40px;
+  gap: clamp(32px, 5vw, 64px);
   min-height: 480px;
   margin: calc(var(--inset) * -1);
-  padding: clamp(14px, 2.4vw, 32px);
+  padding: clamp(24px, 3.6vw, 48px);
   border-radius: 22px;
-  background: #dfe6e8;
-  overflow: hidden;
-  isolation: isolate;
-
-  > img {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 100%;
-  }
+  background: linear-gradient(168deg, #2a3035, #171b1e 46%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 
   h3 {
-    padding: 10px 8px 0;
     font-size: clamp(1.625rem, 1.1rem + 2.2vw, 3rem);
     text-wrap: balance;
   }
 
-  ul {
+  li {
     display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: 88px minmax(0, 1fr) 292px;
+    align-items: center;
+    gap: 6px 20px;
+    padding: 20px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
   }
 
-  li {
-    ${glass}
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 20px;
-    border-radius: 20px;
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.76));
+  li:last-child {
+    padding-bottom: 0;
   }
 
   .label {
-    color: #3d444a;
-    font-size: 0.9375rem;
+    color: #b6bec4;
     font-weight: 500;
   }
 
   .value {
-    margin: 2px 0 24px;
-    font-size: clamp(1.25rem, 0.95rem + 0.9vw, 1.625rem);
-    font-weight: 600;
-    line-height: 1.35;
+    font-size: clamp(1.3125rem, 0.9rem + 1.5vw, 2.125rem);
+    font-weight: 500;
+    line-height: 1.3;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
@@ -68,7 +54,6 @@ export const Contact = styled.div`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    margin-top: auto;
   }
 
   .keys a,
@@ -79,19 +64,21 @@ export const Contact = styled.div`
     white-space: nowrap;
   }
 
-  .keys a,
-  .keys a:active {
-    background: linear-gradient(#2b3035, #14171a);
+  .keys a {
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+  }
+
+  .keys button,
+  .keys button:active {
+    background: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.09));
     color: #ffffff;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 6px 12px -4px rgba(20, 23, 26, 0.45);
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   }
 
   .keys button[data-done] {
-    box-shadow:
-      inset 0 0 0 2px var(--accent),
-      0 1px 2px rgba(20, 23, 26, 0.12);
+    box-shadow: inset 0 0 0 2px var(--accent);
   }
 
   .status {
@@ -102,30 +89,25 @@ export const Contact = styled.div`
     clip-path: inset(50%);
   }
 
-  @media (max-width: 1099px) {
-    ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 899px) {
+    li {
+      grid-template-columns: minmax(0, 1fr) 260px;
     }
 
-    li:first-child {
+    .label {
       grid-column: 1 / -1;
+      font-size: 0.9375rem;
     }
   }
 
   @media (max-width: 699px) {
-    gap: 56px;
-
-    ul {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-    }
-
     li {
-      padding: 16px;
+      grid-template-columns: minmax(0, 1fr);
+      padding: 16px 0;
     }
 
-    .value {
-      margin-bottom: 14px;
+    .keys {
+      margin-top: 8px;
     }
   }
 `;
